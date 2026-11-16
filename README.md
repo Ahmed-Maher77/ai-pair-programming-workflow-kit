@@ -114,7 +114,7 @@ See [`docs/architecture.md`](./docs/architecture.md), [`docs/failure-scenarios.m
 - [x] Three subagent definitions (`.claude/agents/{planner,developer,reviewer}.md`)
 - [x] Three reusable skill definitions (`.claude/skills/{feature-planning,implementation,code-review}/SKILL.md`)
 - [x] Two workflow commands (`.claude/commands/{implement-feature,review-changes}.md`)
-- [x] Filesystem, GitHub, and SQLite MCP configuration & documentation (`.mcp.json`, `docs/mcp-setup.md`) — *live MCP server execution unverified: project servers need a one-time approval in an interactive Claude Code session (see `docs/mcp-setup.md`)*
+- [x] Filesystem, GitHub, and SQLite MCP configuration & documentation (`.mcp.json`, `docs/mcp-setup.md`) — *all three verified live in Claude Code (`docs/evidence/mcp/`)*
 - [x] Three handoff schemas (`.ai-workflow/schemas/*.schema.json`)
 - [x] Checkpoint example & resume inspection (`.ai-workflow/checkpoints/issue-filtering.json`, `docs/evidence/06-checkpoint-resume.txt`)
 - [x] Failure-handling documentation & captured evidence (`docs/failure-scenarios.md`, `docs/evidence/01..06`)

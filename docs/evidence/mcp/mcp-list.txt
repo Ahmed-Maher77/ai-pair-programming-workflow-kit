@@ -1,0 +1,3 @@
+filesystem: npx -y @modelcontextprotocol/server-filesystem . - ✔ Connected
+github: https://api.githubcopilot.com/mcp/ (HTTP) - ✔ Connected
+sqlite: npx -y mcp-server-sqlite-npx ./data/issues.db - ✔ Connected
