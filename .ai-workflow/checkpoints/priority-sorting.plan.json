@@ -1,0 +1,60 @@
+{
+  "task_id": "priority-sorting",
+  "summary": "Add an optional `sort` query parameter to GET /issues. `sort=priority` orders issues high, medium, low, and newest first within the same priority. Without `sort`, the order stays createdAt DESC. `sort` works together with the existing status and priority filters. Any other `sort` value returns 400 with the standard error shape. The repository chooses between two fixed ORDER BY fragments from a whitelisted enum. User input is never concatenated into SQL.",
+  "requirements": [
+    "Add a SORT_OPTIONS constant (['priority']) and an IssueSort type to src/issues/types.ts, and an optional `sort?: IssueSort` field to IssueFilter.",
+    "Add a validateSort function to src/issues/validation.ts that accepts only whitelisted values. It throws ValidationError('Field \"sort\" must be one of: priority.') for anything else, including non-strings such as repeated query params (arrays). Call it from validateIssueFilter.",
+    "In IssueRepository.findAll, choose the ORDER BY clause from a fixed lookup of constant SQL fragments keyed by the validated sort value. For sort=priority use: ORDER BY CASE priority WHEN 'high' THEN 0 WHEN 'medium' THEN 1 WHEN 'low' THEN 2 ELSE 3 END ASC, created_at DESC, rowid DESC. The default stays: ORDER BY created_at DESC, rowid DESC.",
+    "The status and priority WHERE conditions keep using `?` placeholders. Sort adds no bound parameters and no interpolated user input.",
+    "Keep routes.ts unchanged. It already passes req.query to the service, and the service already calls validateIssueFilter.",
+    "Do not change the DB schema. An existing ASC/DESC sort on a TEXT priority column would sort alphabetically (high, low, medium), so a CASE expression is required.",
+    "Update the README endpoint table to document `?sort=priority`, and update the JSDoc on findAll."
+  ],
+  "acceptance_criteria": [
+    "GET /issues?sort=priority returns issues ordered high, then medium, then low, with newest first (createdAt desc) within the same priority.",
+    "GET /issues without `sort` returns the same order as before (createdAt desc), and the existing tests still pass unchanged.",
+    "GET /issues?sort=priority&status=open, ?sort=priority&priority=high, and combinations of all three return the filtered subset in the correct sorted order.",
+    "GET /issues?sort=<unsupported> (for example sort=title, sort=, sort=PRIORITY, or sort=priority&sort=x) returns 400 with body { error: { code: 'VALIDATION_ERROR' (the existing ValidationError code), message } }.",
+    "Repository tests and API tests cover sorting, the default order, combination with filters, and invalid sort values.",
+    "npm run typecheck and npm test both exit 0.",
+    "No string-concatenated user input appears in SQL. ORDER BY fragments come from a fixed lookup keyed by the validated enum."
+  ],
+  "affected_files": [
+    "src/issues/types.ts",
+    "src/issues/validation.ts",
+    "src/issues/repository.ts",
+    "tests/issues.repository.test.ts",
+    "tests/issues.api.test.ts",
+    "README.md"
+  ],
+  "implementation_steps": [
+    "types.ts: add `export const ISSUE_SORTS = ['priority'] as const; export type IssueSort = (typeof ISSUE_SORTS)[number];` and add `sort?: IssueSort` to IssueFilter.",
+    "validation.ts: import ISSUE_SORTS and IssueSort. Add validateSort(value: unknown): IssueSort, which throws ValidationError(`Field \"sort\" must be one of: ${ISSUE_SORTS.join(', ')}.`) when the value is not a string or not in the whitelist. In validateIssueFilter, add `if (raw.sort !== undefined) filter.sort = validateSort(raw.sort);`. The empty string must be rejected, not treated as absent.",
+    "repository.ts: define a module-level `const ORDER_BY: Record<IssueSort | 'default', string>`. The `default` entry is 'created_at DESC, rowid DESC'. The `priority` entry is \"CASE priority WHEN 'high' THEN 0 WHEN 'medium' THEN 1 WHEN 'low' THEN 2 ELSE 3 END ASC, created_at DESC, rowid DESC\". In findAll, use `const orderBy = ORDER_BY[filter.sort ?? 'default'];` and interpolate only that constant into `ORDER BY ${orderBy}`. Update the JSDoc.",
+    "Check that the service and routes need no changes. listIssues already validates req.query, and the error middleware already maps ValidationError to 400.",
+    "tests/issues.repository.test.ts: add tests for findAll({ sort: 'priority' }) and for sort combined with status and priority filters. Cover the default order staying unchanged.",
+    "tests/issues.api.test.ts: add tests under GET /issues, covering sort ordering, the default order, combination with filters, and the 400 cases with the standard error shape.",
+    "README.md: update the GET /issues row to mention `?sort=priority`.",
+    "Run npm run typecheck and npm test, and fix any failures without weakening existing tests."
+  ],
+  "tests_to_add": [
+    "Repository: 'sorts issues by priority high, medium, low with newest first within each priority'. Insert issues with mixed priorities and distinct createdAt values, call findAll({ sort: 'priority' }), and assert the exact id order.",
+    "Repository: 'breaks ties for identical createdAt and priority deterministically by rowid DESC'.",
+    "Repository: 'combines sort=priority with status and priority filters'.",
+    "Repository: 'keeps default ordering (createdAt desc) when sort is not provided'. The existing test covers this and must remain unchanged.",
+    "API: 'GET /issues?sort=priority returns high, medium, low then newest first'.",
+    "API: 'GET /issues without sort remains newest first'.",
+    "API: 'GET /issues?sort=priority&status=open (and &priority=high) applies filters and sort together'.",
+    "API: 'returns 400 with the standard error shape for unsupported sort values'. Cover sort=title, sort=PRIORITY, an empty sort=, and a repeated sort=priority&sort=priority (array).",
+    "API: an SQL-injection-style value such as sort=priority;DROP TABLE issues returns 400 and the issues table is still intact."
+  ],
+  "risks": [
+    "ORDER BY on the TEXT priority column alphabetically gives high, low, medium, so the CASE mapping is required and must be tested.",
+    "Express parses repeated params and sort[]=x into arrays or objects. validateSort must reject any non-string value, so the 400 path handles them and nothing reaches SQL.",
+    "Case sensitivity: sort=PRIORITY is rejected, matching how status and priority are validated. This is a documented choice, not an open question.",
+    "The CASE ELSE 3 branch is defensive only. The schema is assumed to constrain priority to low, medium or high. Check src/db.ts if a CHECK constraint is absent.",
+    "A mapping is needed if sort options (for example createdAt or a direction) are added later. The ORDER_BY lookup is designed to extend without interpolating input.",
+    "Sorting by CASE prevents index use for ordering. This is negligible for this app's data size."
+  ],
+  "status": "ready"
+}

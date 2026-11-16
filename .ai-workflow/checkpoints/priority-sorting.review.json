@@ -1,0 +1,74 @@
+{
+  "task_id": "priority-sorting",
+  "decision": "approved",
+  "requirements_check": [
+    {
+      "requirement": "Add the sort type, ISSUE_SORTS constant and IssueFilter.sort to types.ts",
+      "result": "pass",
+      "evidence": "The diff adds `ISSUE_SORTS = ['priority'] as const`, the `IssueSort` type and `sort?: IssueSort` on IssueFilter. The constant is named ISSUE_SORTS, not the SORT_OPTIONS the plan's requirement list mentions. The plan's implementation steps use ISSUE_SORTS, so I don't count this as a deviation."
+    },
+    {
+      "requirement": "validateSort accepts only whitelisted strings, rejects non-strings and empty strings, and is called from validateIssueFilter",
+      "result": "pass",
+      "evidence": "validateSort throws ValidationError unless the value is a string in ISSUE_SORTS. validateIssueFilter checks `raw.sort !== undefined`, so `sort=` (empty string) is rejected rather than treated as absent. Arrays from `sort=a&sort=b` and `sort[]=x` are non-strings and are rejected. The API test covers these cases."
+    },
+    {
+      "requirement": "Repository picks ORDER BY from a fixed lookup of constant SQL fragments, and WHERE conditions keep `?` placeholders",
+      "result": "pass",
+      "evidence": "repository.ts defines `ORDER_BY: Record<IssueSort | 'default', string>` with constant strings. findAll uses `ORDER_BY[filter.sort ?? 'default']`, and the status and priority filters still use `?` params. Sort adds no bound parameters and no user input reaches the SQL string. The CASE expression matches the plan, including `rowid DESC` as the tie-breaker."
+    },
+    {
+      "requirement": "routes.ts, service.ts and the DB schema are unchanged",
+      "result": "pass",
+      "evidence": "git diff shows changes only in types.ts, validation.ts, repository.ts, the two test files and README.md. No scope creep."
+    },
+    {
+      "requirement": "README and the findAll JSDoc are updated",
+      "result": "pass",
+      "evidence": "The README GET /issues row documents `?sort=priority`, and the findAll JSDoc describes the new ordering."
+    },
+    {
+      "requirement": "AC: sort=priority orders high, medium, low, newest first within each priority",
+      "result": "pass",
+      "evidence": "The repository test and the API test assert exact id and title orders, and both pass."
+    },
+    {
+      "requirement": "AC: default ordering is unchanged and existing tests still pass unmodified",
+      "result": "pass",
+      "evidence": "The diff only adds tests, with no removals or edits to existing ones. Default and no-sort tests exist at both the repository and API level."
+    },
+    {
+      "requirement": "AC: sort combined with status and priority filters",
+      "result": "pass",
+      "evidence": "The repository test covers status, priority and both together. The API test 'applies filters and sort together' covers all three combinations."
+    },
+    {
+      "requirement": "AC: unsupported sort values return 400 with the standard error shape",
+      "result": "pass",
+      "evidence": "The API test covers sort=title, sort=PRIORITY, empty `sort=`, a repeated `sort=priority&sort=priority` and `sort[]=priority`. Each expects status 400 and `{ error: { code: 'VALIDATION_ERROR', message } }`. A SQL-injection-style value `priority;DROP TABLE issues` returns 400 and the table is intact afterwards."
+    },
+    {
+      "requirement": "AC: npm run typecheck and npm test exit 0",
+      "result": "pass",
+      "evidence": "I ran both. typecheck produced no errors. vitest ran 6 test files and 47 tests, all passing, which matches the developer's report."
+    },
+    {
+      "requirement": "No test weakening",
+      "result": "pass",
+      "evidence": "No existing tests were skipped, removed or loosened. Only new tests were added."
+    }
+  ],
+  "findings": [
+    {
+      "severity": "low",
+      "file": "tests/issues.api.test.ts",
+      "description": "The API sort tests rely on rows created within the same millisecond being tie-broken by rowid DESC. The tests are deterministic with the current repository ordering, but they are implicitly coupled to it. The developer report already lists this as a known limitation.",
+      "suggested_fix": "Optional. No action needed for approval."
+    }
+  ],
+  "tests_verified": [
+    "npm run typecheck: exit 0, no errors",
+    "npm test: exit 0, 6 test files and 47 tests passed (repository 10, api 23)"
+  ],
+  "reason": "All acceptance criteria are met and typecheck and tests pass. Sort SQL comes from a fixed lookup keyed by a validated whitelist, so no user input reaches the SQL string. Non-string and empty sort values are rejected with 400 in the standard error shape. Existing tests are untouched and the changes stay inside the planned files. The only finding is low severity. Human approval is still required at Gate 3 before merge."
+}

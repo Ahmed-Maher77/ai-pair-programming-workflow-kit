@@ -10,9 +10,11 @@ export class TimeoutError extends Error {
 
 /**
  * Runs an async operation with a bounded timeout and bounded retries on TimeoutError only.
+ * Each attempt receives an AbortSignal that fires when that attempt times out, so the
+ * operation can stop its own work (e.g. kill a child process) before the retry starts.
  */
 export async function withTimeout<T>(
-  fn: () => Promise<T>,
+  fn: (signal: AbortSignal) => Promise<T>,
   ms: number,
   retries = 1,
 ): Promise<T> {
@@ -20,11 +22,15 @@ export async function withTimeout<T>(
 
   for (let attempt = 0; attempt <= retries; attempt++) {
     let timer: ReturnType<typeof setTimeout> | undefined;
+    const controller = new AbortController();
     try {
       const result = await Promise.race([
-        fn(),
+        fn(controller.signal),
         new Promise<never>((_resolve, reject) => {
-          timer = setTimeout(() => reject(new TimeoutError(ms)), ms);
+          timer = setTimeout(() => {
+            controller.abort();
+            reject(new TimeoutError(ms));
+          }, ms);
         }),
       ]);
       return result;

@@ -1,0 +1,2 @@
+Ignoring 2 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["C:/Users/Ahmed Maher/Downloads/POC/ai-pair-programming-workflow-kit"].hasTrustDialogAccepted: true in C:\Users\Ahmed Maher\.claude.json.
+EXIT=0

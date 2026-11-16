@@ -165,4 +165,88 @@ describe('gate', () => {
     expect(result.passed).toBe(false);
     expect(result.failedGates).toContain('Gate 3 (Review)');
   });
+
+  function writeReview(reviewPath: string, overrides: Record<string, unknown>): void {
+    fs.writeFileSync(
+      reviewPath,
+      JSON.stringify({
+        task_id: 'sample',
+        decision: 'approved',
+        requirements_check: [{ requirement: 'Req 1', result: 'pass', evidence: 'Verified' }],
+        findings: [],
+        tests_verified: ['npm test'],
+        reason: 'All good',
+        ...overrides,
+      }),
+    );
+  }
+
+  it.each([
+    ['fail', [{ requirement: 'Req 1', result: 'fail', evidence: 'Broken' }]],
+    ['not_verified', [{ requirement: 'Req 1', result: 'not_verified', evidence: 'Not run' }]],
+    ['empty', []],
+  ])('fails an approved review whose requirements_check is %s', async (_label, checks) => {
+    const { dir, planPath, reportPath, reviewPath } = setupTempCheckpoints();
+    tempDirs.push(dir);
+    writeReview(reviewPath, { requirements_check: checks });
+
+    const result = await evaluateGate({
+      taskId: 'sample',
+      rootDir: dir,
+      planPath,
+      reportPath,
+      reviewPath,
+      runTests: async () => ({ exitCode: 0, output: 'ok' }),
+    });
+
+    expect(result.passed).toBe(false);
+    expect(result.failedGates).toEqual(['Gate 3 (Review)']);
+  });
+
+  it('fails when a handoff belongs to a different task', async () => {
+    const { dir, planPath, reportPath, reviewPath } = setupTempCheckpoints();
+    tempDirs.push(dir);
+    writeReview(reviewPath, { task_id: 'other-task' });
+
+    const result = await evaluateGate({
+      taskId: 'sample',
+      rootDir: dir,
+      planPath,
+      reportPath,
+      reviewPath,
+      runTests: async () => ({ exitCode: 0, output: 'ok' }),
+    });
+
+    expect(result.passed).toBe(false);
+    expect(result.failedGates).toEqual(['Gate 3 (Review)']);
+    expect(result.messages.join('\n')).toContain('task_id is "other-task"');
+  });
+
+  it('aborts a timed-out test run before retrying', async () => {
+    const { dir, planPath, reportPath, reviewPath } = setupTempCheckpoints();
+    tempDirs.push(dir);
+    const abortedAttempts: number[] = [];
+    let attempt = 0;
+
+    const result = await evaluateGate({
+      taskId: 'sample',
+      rootDir: dir,
+      planPath,
+      reportPath,
+      reviewPath,
+      testTimeoutMs: 20,
+      runTests: (signal) => {
+        const current = ++attempt;
+        signal.addEventListener('abort', () => abortedAttempts.push(current));
+        return new Promise(() => {
+          // hangs until the gate's timeout fires
+        });
+      },
+    });
+
+    expect(attempt).toBe(2);
+    expect(abortedAttempts).toEqual([1, 2]);
+    expect(result.passed).toBe(false);
+    expect(result.failedGates).toEqual(['Gate 2 (Implementation & Tests)']);
+  });
 });

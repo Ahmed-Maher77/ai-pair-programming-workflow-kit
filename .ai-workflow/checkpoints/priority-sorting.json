@@ -1,0 +1,13 @@
+{
+  "task_id": "priority-sorting",
+  "stage": "review",
+  "completed_stages": [
+    "planning",
+    "implementation",
+    "review"
+  ],
+  "plan_file": ".ai-workflow/checkpoints/priority-sorting.plan.json",
+  "implementation_report": ".ai-workflow/checkpoints/priority-sorting.report.json",
+  "review_report": ".ai-workflow/checkpoints/priority-sorting.review.json",
+  "last_updated": "2026-11-16T10:09:25.137Z"
+}

@@ -1,10 +1,12 @@
 import { ValidationError } from '../errors.js';
 import {
   ISSUE_PRIORITIES,
+  ISSUE_SORTS,
   ISSUE_STATUSES,
   type CreateIssueInput,
   type IssueFilter,
   type IssuePriority,
+  type IssueSort,
   type IssueStatus,
   type UpdateIssueInput,
 } from './types.js';
@@ -49,6 +51,15 @@ function validatePriority(value: unknown): IssuePriority {
     );
   }
   return value as IssuePriority;
+}
+
+function validateSort(value: unknown): IssueSort {
+  if (typeof value !== 'string' || !ISSUE_SORTS.includes(value as IssueSort)) {
+    throw new ValidationError(
+      `Field "sort" must be one of: ${ISSUE_SORTS.join(', ')}.`,
+    );
+  }
+  return value as IssueSort;
 }
 
 /**
@@ -115,6 +126,9 @@ export function validateIssueFilter(raw: unknown): IssueFilter {
   }
   if (raw.priority !== undefined) {
     filter.priority = validatePriority(raw.priority);
+  }
+  if (raw.sort !== undefined) {
+    filter.sort = validateSort(raw.sort);
   }
   return filter;
 }

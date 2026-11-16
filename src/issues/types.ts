@@ -4,6 +4,9 @@ export type IssueStatus = (typeof ISSUE_STATUSES)[number];
 export const ISSUE_PRIORITIES = ['low', 'medium', 'high'] as const;
 export type IssuePriority = (typeof ISSUE_PRIORITIES)[number];
 
+export const ISSUE_SORTS = ['priority'] as const;
+export type IssueSort = (typeof ISSUE_SORTS)[number];
+
 /**
  * Core Issue domain entity.
  */
@@ -42,4 +45,5 @@ export interface UpdateIssueInput {
 export interface IssueFilter {
   status?: IssueStatus;
   priority?: IssuePriority;
+  sort?: IssueSort;
 }

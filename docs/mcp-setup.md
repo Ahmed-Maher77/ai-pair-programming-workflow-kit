@@ -7,7 +7,7 @@ This repository configures three Model Context Protocol (MCP) servers in [`.mcp.
 | Server | Package / Image | Read-Only / Scope Controls | Live Verification Status |
 | --- | --- | --- | --- |
 | `filesystem` | `@modelcontextprotocol/server-filesystem` (`npx -y @modelcontextprotocol/server-filesystem .`) | Scoped to `.` (repository root). Only read/list/search tools are granted to `planner` in `.claude/agents/planner.md`. | **unverified** (configured in `.mcp.json`; not invoked in a live Claude Code MCP session here) |
-| `github` | `ghcr.io/github/github-mcp-server` (Docker `stdio`) | `--read-only`, `GITHUB_READ_ONLY=1`, `--toolsets=repos,issues,pull_requests,users`, token via `${GITHUB_TOKEN}` env expansion. | **unverified** (requires Docker and a valid `GITHUB_TOKEN`) |
+| `github` | GitHub's hosted MCP server (`https://api.githubcopilot.com/mcp/`, HTTP) | `X-MCP-Readonly: true` and `X-MCP-Toolsets: repos,issues,pull_requests` headers; token via `Authorization: Bearer ${GITHUB_TOKEN}` env expansion. No Docker needed. | **unverified** (needs `GITHUB_TOKEN` exported and the server approved) |
 | `sqlite` | `mcp-server-sqlite-npx` (`npx -y mcp-server-sqlite-npx ./data/issues.db`; Node port of the official SQLite reference server) | The server itself exposes write tools, so read-only is enforced by Claude Code: `.claude/settings.json` denies `mcp__sqlite__write_query`, `mcp__sqlite__create_table` and `mcp__sqlite__append_insight`, and agents are only granted `read_query`, `list_tables` and `describe_table`. | **unverified** (package confirmed on npm; not invoked in a live Claude Code MCP session here) |
 
 ## Security Rules
@@ -15,3 +15,13 @@ This repository configures three Model Context Protocol (MCP) servers in [`.mcp.
 - **No Secrets in Files:** `.mcp.json` references `${GITHUB_TOKEN}` via environment variable expansion. Never place personal access tokens in `.mcp.json`, prompts, or source files.
 - **Seed Data Before Using SQLite MCP:** Run `npm run seed` to create and populate `./data/issues.db` before starting the `sqlite` MCP server.
 - **Tool Allowlist Enforcement:** `scripts/workflow/tool-guard.ts` verifies requested tool names against `.claude/agents/*.md` and `.mcp.json` so hallucinated tools (such as `github_delete_repo`) are rejected.
+
+## Approving the servers (one-time, manual)
+
+Claude Code does not start project-scoped servers from `.mcp.json` until a human approves them. This is deliberate and should not be automated.
+
+1. Seed the database: `npm run seed`.
+2. Export a read-only token: `export GITHUB_TOKEN="$(gh auth token)"`.
+3. Run `claude` in this folder, accept the workspace trust dialog, and approve `filesystem`, `github` and `sqlite` when prompted.
+4. Check them: `claude mcp list` should show all three as connected.
+5. Try one call each: list `src/` (filesystem), read this repo's details (github), `SELECT status, COUNT(*) FROM issues GROUP BY status` (sqlite).

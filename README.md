@@ -17,7 +17,7 @@ cp .env.example .env
 Environment variables (see `.env.example`):
 - `PORT` — HTTP port (default: `3000`)
 - `DATABASE_PATH` — SQLite database file path (default: `./data/issues.db`)
-- `GITHUB_TOKEN` — Optional placeholder for future GitHub MCP integration (leave empty for local dev)
+- `GITHUB_TOKEN` — Read-only GitHub token for the GitHub MCP server. Export it in your shell (for example `export GITHUB_TOKEN="$(gh auth token)"`); never write it to a file.
 
 ## Running the API
 
@@ -48,7 +48,7 @@ npm test
 | Method | Path | Description |
 | --- | --- | --- |
 | `POST` | `/issues` | Create a new issue |
-| `GET` | `/issues` | List issues (supports optional `?status=` and `?priority=` filters) ordered by `createdAt` desc |
+| `GET` | `/issues` | List issues (supports optional `?status=` and `?priority=` filters and `?sort=priority`) ordered by `createdAt` desc by default; `sort=priority` orders high, medium, low (newest first within each priority) |
 | `GET` | `/issues/:id` | Get a single issue by ID |
 | `PATCH` | `/issues/:id` | Partially update an issue |
 | `DELETE` | `/issues/:id` | Delete an issue |
@@ -98,17 +98,18 @@ See [`docs/architecture.md`](./docs/architecture.md), [`docs/failure-scenarios.m
 
 ## Deliverables Checklist (Spec §18)
 
-- [x] Working Issue Tracker API and tests (`src/`, `tests/`, `GET /issues?status=&priority=`)
+- [x] Working Issue Tracker API and tests (`src/`, `tests/`, `GET /issues?status=&priority=&sort=priority`)
 - [x] `CLAUDE.md` with project context, standards, and agent routing
 - [x] Cursor project rules (`.cursor/rules/project-guidelines.mdc`) — *unverified in live Cursor IDE (manual demo required)*
 - [x] GitHub Copilot repository instructions & prompts (`.github/copilot-instructions.md`, `.github/prompts/`) — *unverified in live Copilot IDE (manual demo required)*
 - [x] Three subagent definitions (`.claude/agents/{planner,developer,reviewer}.md`)
 - [x] Three reusable skill definitions (`.claude/skills/{feature-planning,implementation,code-review}/SKILL.md`)
 - [x] Two workflow commands (`.claude/commands/{implement-feature,review-changes}.md`)
-- [x] Filesystem, GitHub, and SQLite MCP configuration & documentation (`.mcp.json`, `docs/mcp-setup.md`) — *live MCP server execution unverified (GitHub MCP requires Docker + `GITHUB_TOKEN`; Filesystem/SQLite MCP require live client session)*
+- [x] Filesystem, GitHub, and SQLite MCP configuration & documentation (`.mcp.json`, `docs/mcp-setup.md`) — *live MCP server execution unverified: project servers need a one-time approval in an interactive Claude Code session (see `docs/mcp-setup.md`)*
 - [x] Three handoff schemas (`.ai-workflow/schemas/*.schema.json`)
 - [x] Checkpoint example & resume inspection (`.ai-workflow/checkpoints/issue-filtering.json`, `docs/evidence/06-checkpoint-resume.txt`)
 - [x] Failure-handling documentation & captured evidence (`docs/failure-scenarios.md`, `docs/evidence/01..06`)
 - [x] Fail-closed review-gate behavior and evidence (`scripts/workflow/gate.ts`, `docs/evidence/01-gate-blocked-failing-test.txt`, `docs/evidence/03-gate-passed.txt`)
 - [x] README with setup, execution instructions, and checklist
 - [x] Demo script and captured logs (`docs/demo-script.md`, `docs/evidence/`)
+- [x] Live end-to-end Claude Code run of `/implement-feature` (`priority-sorting`): planner → developer → reviewer → gate, with raw transcripts (`docs/evidence/live-run/`)

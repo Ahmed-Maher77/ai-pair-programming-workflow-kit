@@ -17,15 +17,20 @@ export interface GateOptions {
   reportPath?: string;
   reviewPath?: string;
   testTimeoutMs?: number;
-  runTests?: () => Promise<{ exitCode: number; output: string }>;
+  runTests?: (signal: AbortSignal) => Promise<{ exitCode: number; output: string }>;
 }
 
 const DEFAULT_TEST_TIMEOUT_MS = 30_000;
 
 /**
  * Executes `npm test` in rootDir and resolves with exit code and combined output.
+ * When `signal` aborts (attempt timed out), the whole process tree is killed so a
+ * retry never runs alongside an orphaned test run.
  */
-export function runNpmTest(rootDir: string): Promise<{ exitCode: number; output: string }> {
+export function runNpmTest(
+  rootDir: string,
+  signal?: AbortSignal,
+): Promise<{ exitCode: number; output: string }> {
   return new Promise((resolve, reject) => {
     const command = process.platform === 'win32' ? 'npm.cmd' : 'npm';
     const child = spawn(command, ['test'], {
@@ -33,6 +38,20 @@ export function runNpmTest(rootDir: string): Promise<{ exitCode: number; output:
       shell: process.platform === 'win32',
       stdio: ['ignore', 'pipe', 'pipe'],
     });
+
+    signal?.addEventListener(
+      'abort',
+      () => {
+        if (child.exitCode !== null || child.pid === undefined) return;
+        if (process.platform === 'win32') {
+          // shell: true wraps npm in cmd.exe; /T kills the whole tree.
+          spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+        } else {
+          child.kill('SIGTERM');
+        }
+      },
+      { once: true },
+    );
 
     let output = '';
     child.stdout.on('data', (chunk: Buffer) => {
@@ -60,16 +79,27 @@ export async function evaluateGate(options: GateOptions): Promise<GateCheckResul
   const reviewPath =
     options.reviewPath ?? `.ai-workflow/checkpoints/${options.taskId}.review.json`;
   const timeoutMs = options.testTimeoutMs ?? DEFAULT_TEST_TIMEOUT_MS;
-  const testRunner = options.runTests ?? (() => runNpmTest(rootDir));
+  const testRunner =
+    options.runTests ?? ((signal: AbortSignal) => runNpmTest(rootDir, signal));
 
   const failedGates: string[] = [];
   const messages: string[] = [];
 
+  // A handoff for a different task is not evidence for this one.
+  const taskMismatch = (data: Record<string, unknown>): string | null =>
+    data.task_id === options.taskId
+      ? null
+      : `task_id is "${String(data.task_id)}", expected "${options.taskId}".`;
+
   // Gate 1: Plan Approval
   const planResult = validateHandoffFile('plan', planPath, rootDir);
+  const planMismatch = planResult.data ? taskMismatch(planResult.data) : null;
   if (!planResult.valid || !planResult.data) {
     failedGates.push('Gate 1 (Plan)');
     messages.push(`Gate 1 FAILED: Plan invalid or missing (${planResult.errors.join('; ')})`);
+  } else if (planMismatch) {
+    failedGates.push('Gate 1 (Plan)');
+    messages.push(`Gate 1 FAILED: Plan ${planMismatch}`);
   } else if (planResult.data.status !== 'ready') {
     failedGates.push('Gate 1 (Plan)');
     messages.push(
@@ -81,12 +111,16 @@ export async function evaluateGate(options: GateOptions): Promise<GateCheckResul
 
   // Gate 2: Implementation Validation + Automated Tests
   const reportResult = validateHandoffFile('report', reportPath, rootDir);
+  const reportMismatch = reportResult.data ? taskMismatch(reportResult.data) : null;
   let gate2Failed = false;
   if (!reportResult.valid || !reportResult.data) {
     gate2Failed = true;
     messages.push(
       `Gate 2 FAILED: Implementation report invalid or missing (${reportResult.errors.join('; ')})`,
     );
+  } else if (reportMismatch) {
+    gate2Failed = true;
+    messages.push(`Gate 2 FAILED: Implementation report ${reportMismatch}`);
   } else if (reportResult.data.status !== 'completed') {
     gate2Failed = true;
     messages.push(
@@ -131,8 +165,16 @@ export async function evaluateGate(options: GateOptions): Promise<GateCheckResul
     const blockingFindings = findings.filter(
       (f) => f.severity === 'critical' || f.severity === 'high',
     );
+    const requirementsCheck = Array.isArray(reviewResult.data.requirements_check)
+      ? (reviewResult.data.requirements_check as Array<{ requirement?: string; result?: string }>)
+      : [];
+    const unverified = requirementsCheck.filter((r) => r.result !== 'pass');
+    const reviewMismatch = taskMismatch(reviewResult.data);
 
-    if (decision !== 'approved') {
+    if (reviewMismatch) {
+      failedGates.push('Gate 3 (Review)');
+      messages.push(`Gate 3 FAILED: Review ${reviewMismatch}`);
+    } else if (decision !== 'approved') {
       failedGates.push('Gate 3 (Review)');
       messages.push(
         `Gate 3 FAILED: Review decision is "${String(decision)}", expected "approved".`,
@@ -141,6 +183,17 @@ export async function evaluateGate(options: GateOptions): Promise<GateCheckResul
       failedGates.push('Gate 3 (Review)');
       messages.push(
         `Gate 3 FAILED: ${blockingFindings.length} unresolved critical/high finding(s) present.`,
+      );
+    } else if (requirementsCheck.length === 0) {
+      // Fail closed: an approval with no verified requirements is not evidence.
+      failedGates.push('Gate 3 (Review)');
+      messages.push('Gate 3 FAILED: Review approved but requirements_check is empty.');
+    } else if (unverified.length > 0) {
+      failedGates.push('Gate 3 (Review)');
+      messages.push(
+        `Gate 3 FAILED: ${unverified.length} requirement(s) not passed: ${unverified
+          .map((r) => `"${String(r.requirement)}" (${String(r.result)})`)
+          .join(', ')}.`,
       );
     } else {
       messages.push(`Gate 3 PASSED: Review approved with zero critical/high findings.`);

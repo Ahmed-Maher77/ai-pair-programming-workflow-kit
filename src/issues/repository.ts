@@ -3,9 +3,20 @@ import type {
   Issue,
   IssueFilter,
   IssuePriority,
+  IssueSort,
   IssueStatus,
   UpdateIssueInput,
 } from './types.js';
+
+/**
+ * Fixed ORDER BY fragments keyed by the validated sort enum.
+ * User input is never interpolated into SQL.
+ */
+const ORDER_BY: Record<IssueSort | 'default', string> = {
+  default: 'created_at DESC, rowid DESC',
+  priority:
+    "CASE priority WHEN 'high' THEN 0 WHEN 'medium' THEN 1 WHEN 'low' THEN 2 ELSE 3 END ASC, created_at DESC, rowid DESC",
+};
 
 interface IssueRow {
   id: string;
@@ -50,7 +61,9 @@ export class IssueRepository {
   }
 
   /**
-   * Returns issues matching optional status/priority filters, ordered by createdAt descending.
+   * Returns issues matching optional status/priority filters.
+   * Default order is createdAt descending; `sort: 'priority'` orders high, medium, low,
+   * newest first within the same priority.
    */
   findAll(filter: IssueFilter = {}): Issue[] {
     const conditions: string[] = [];
@@ -65,12 +78,13 @@ export class IssueRepository {
       params.push(filter.priority);
     }
 
+    const orderBy = ORDER_BY[filter.sort ?? 'default'];
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
     const stmt = this.db.prepare(`
       SELECT id, title, description, status, priority, created_at
       FROM issues
       ${whereClause}
-      ORDER BY created_at DESC, rowid DESC
+      ORDER BY ${orderBy}
     `);
     const rows = stmt.all(...params) as unknown as IssueRow[];
     return rows.map(mapRowToIssue);

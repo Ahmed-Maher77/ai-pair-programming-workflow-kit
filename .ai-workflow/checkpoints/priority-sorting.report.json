@@ -1,0 +1,36 @@
+{
+  "task_id": "priority-sorting",
+  "status": "completed",
+  "changed_files": [
+    "src/issues/types.ts",
+    "src/issues/validation.ts",
+    "src/issues/repository.ts",
+    "tests/issues.repository.test.ts",
+    "tests/issues.api.test.ts",
+    "README.md"
+  ],
+  "tests_added": [
+    "tests/issues.repository.test.ts: sorts issues by priority high, medium, low with newest first within each priority",
+    "tests/issues.repository.test.ts: breaks ties for identical createdAt and priority deterministically by rowid DESC",
+    "tests/issues.repository.test.ts: combines sort=priority with status and priority filters",
+    "tests/issues.repository.test.ts: keeps default ordering (createdAt desc) when sort is not provided",
+    "tests/issues.api.test.ts: GET /issues?sort=priority returns high, medium, low then newest first",
+    "tests/issues.api.test.ts: GET /issues without sort remains newest first",
+    "tests/issues.api.test.ts: applies filters and sort together",
+    "tests/issues.api.test.ts: returns 400 with the standard error shape for unsupported sort values",
+    "tests/issues.api.test.ts: rejects SQL-injection-style sort values and leaves the table intact"
+  ],
+  "commands_executed": [
+    "npm run typecheck",
+    "npm test"
+  ],
+  "test_results": [
+    "npm run typecheck: exit 0, no errors",
+    "npm test: exit 0, 6 test files passed, 47 tests passed (repository 10, api 23)"
+  ],
+  "known_limitations": [
+    "sort only supports 'priority' (no direction or other fields); sort values are case-sensitive.",
+    "Sort tests in the API suite rely on createdAt ties being broken by rowid DESC when issues are created within the same millisecond."
+  ],
+  "follow_up_required": []
+}

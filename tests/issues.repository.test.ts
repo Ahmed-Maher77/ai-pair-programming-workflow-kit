@@ -137,4 +137,69 @@ describe('IssueRepository', () => {
       'i2',
     ]);
   });
+
+  describe('sorting by priority', () => {
+    const make = (
+      id: string,
+      priority: Issue['priority'],
+      createdAt: string,
+      status: Issue['status'] = 'open',
+    ): Issue => ({ id, title: `Issue ${id}`, description: '', status, priority, createdAt });
+
+    it('sorts issues by priority high, medium, low with newest first within each priority', () => {
+      repository.create(make('l1', 'low', '2026-01-01T10:00:00.000Z'));
+      repository.create(make('m1', 'medium', '2026-01-01T09:00:00.000Z'));
+      repository.create(make('h1', 'high', '2026-01-01T08:00:00.000Z'));
+      repository.create(make('h2', 'high', '2026-01-01T11:00:00.000Z'));
+      repository.create(make('m2', 'medium', '2026-01-01T12:00:00.000Z'));
+      repository.create(make('l2', 'low', '2026-01-01T13:00:00.000Z'));
+
+      expect(repository.findAll({ sort: 'priority' }).map((i) => i.id)).toEqual([
+        'h2',
+        'h1',
+        'm2',
+        'm1',
+        'l2',
+        'l1',
+      ]);
+    });
+
+    it('breaks ties for identical createdAt and priority deterministically by rowid DESC', () => {
+      const ts = '2026-01-01T10:00:00.000Z';
+      repository.create(make('a', 'high', ts));
+      repository.create(make('b', 'high', ts));
+      repository.create(make('c', 'high', ts));
+
+      expect(repository.findAll({ sort: 'priority' }).map((i) => i.id)).toEqual(['c', 'b', 'a']);
+    });
+
+    it('combines sort=priority with status and priority filters', () => {
+      repository.create(make('o-low', 'low', '2026-01-01T10:00:00.000Z', 'open'));
+      repository.create(make('o-high-old', 'high', '2026-01-01T08:00:00.000Z', 'open'));
+      repository.create(make('o-high-new', 'high', '2026-01-01T12:00:00.000Z', 'open'));
+      repository.create(make('c-high', 'high', '2026-01-01T13:00:00.000Z', 'closed'));
+      repository.create(make('o-med', 'medium', '2026-01-01T11:00:00.000Z', 'open'));
+
+      expect(
+        repository.findAll({ sort: 'priority', status: 'open' }).map((i) => i.id),
+      ).toEqual(['o-high-new', 'o-high-old', 'o-med', 'o-low']);
+      expect(
+        repository.findAll({ sort: 'priority', priority: 'high' }).map((i) => i.id),
+      ).toEqual(['c-high', 'o-high-new', 'o-high-old']);
+      expect(
+        repository
+          .findAll({ sort: 'priority', status: 'open', priority: 'high' })
+          .map((i) => i.id),
+      ).toEqual(['o-high-new', 'o-high-old']);
+    });
+
+    it('keeps default ordering (createdAt desc) when sort is not provided', () => {
+      repository.create(make('h-old', 'high', '2026-01-01T08:00:00.000Z'));
+      repository.create(make('l-new', 'low', '2026-01-01T12:00:00.000Z'));
+      repository.create(make('m-mid', 'medium', '2026-01-01T10:00:00.000Z'));
+
+      expect(repository.findAll().map((i) => i.id)).toEqual(['l-new', 'm-mid', 'h-old']);
+      expect(repository.findAll({}).map((i) => i.id)).toEqual(['l-new', 'm-mid', 'h-old']);
+    });
+  });
 });

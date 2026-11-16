@@ -192,6 +192,110 @@ describe('Issues API', () => {
     });
   });
 
+  describe('GET /issues sorting', () => {
+    async function seed(): Promise<void> {
+      const items = [
+        { title: 'Low one', priority: 'low', status: 'open' },
+        { title: 'High one', priority: 'high', status: 'open' },
+        { title: 'Medium one', priority: 'medium', status: 'closed' },
+        { title: 'High two', priority: 'high', status: 'closed' },
+        { title: 'Low two', priority: 'low', status: 'open' },
+        { title: 'Medium two', priority: 'medium', status: 'open' },
+      ];
+      for (const item of items) {
+        await request(app).post('/issues').send(item);
+      }
+    }
+
+    const titles = (body: Array<{ title: string }>): string[] => body.map((i) => i.title);
+
+    it('GET /issues?sort=priority returns high, medium, low then newest first', async () => {
+      await seed();
+      const res = await request(app).get('/issues?sort=priority');
+      expect(res.status).toBe(200);
+      const priorities = res.body.map((i: { priority: string }) => i.priority);
+      expect(priorities).toEqual(['high', 'high', 'medium', 'medium', 'low', 'low']);
+      const sorted = [...res.body];
+      for (let i = 1; i < sorted.length; i++) {
+        if (sorted[i - 1].priority === sorted[i].priority) {
+          expect(sorted[i - 1].createdAt >= sorted[i].createdAt).toBe(true);
+        }
+      }
+      expect(titles(res.body)).toEqual([
+        'High two',
+        'High one',
+        'Medium two',
+        'Medium one',
+        'Low two',
+        'Low one',
+      ]);
+    });
+
+    it('GET /issues without sort remains newest first', async () => {
+      await seed();
+      const res = await request(app).get('/issues');
+      expect(res.status).toBe(200);
+      expect(titles(res.body)).toEqual([
+        'Medium two',
+        'Low two',
+        'High two',
+        'Medium one',
+        'High one',
+        'Low one',
+      ]);
+    });
+
+    it('applies filters and sort together', async () => {
+      await seed();
+
+      const byStatus = await request(app).get('/issues?sort=priority&status=open');
+      expect(byStatus.status).toBe(200);
+      expect(titles(byStatus.body)).toEqual(['High one', 'Medium two', 'Low two', 'Low one']);
+
+      const byPriority = await request(app).get('/issues?sort=priority&priority=high');
+      expect(byPriority.status).toBe(200);
+      expect(titles(byPriority.body)).toEqual(['High two', 'High one']);
+
+      const both = await request(app).get('/issues?priority=low&status=open&sort=priority');
+      expect(both.status).toBe(200);
+      expect(titles(both.body)).toEqual(['Low two', 'Low one']);
+    });
+
+    it('returns 400 with the standard error shape for unsupported sort values', async () => {
+      const urls = [
+        '/issues?sort=title',
+        '/issues?sort=PRIORITY',
+        '/issues?sort=',
+        '/issues?sort=priority&sort=priority',
+        '/issues?sort[]=priority',
+      ];
+      for (const url of urls) {
+        const res = await request(app).get(url);
+        expect(res.status, url).toBe(400);
+        expect(res.body, url).toEqual({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: expect.any(String),
+          },
+        });
+      }
+    });
+
+    it('rejects SQL-injection-style sort values and leaves the table intact', async () => {
+      await request(app).post('/issues').send({ title: 'Survivor' });
+
+      const res = await request(app).get(
+        `/issues?sort=${encodeURIComponent('priority;DROP TABLE issues')}`,
+      );
+      expect(res.status).toBe(400);
+      expect(res.body.error.code).toBe('VALIDATION_ERROR');
+
+      const after = await request(app).get('/issues');
+      expect(after.status).toBe(200);
+      expect(after.body).toHaveLength(1);
+    });
+  });
+
   describe('GET /issues/:id', () => {
     it('returns the requested issue', async () => {
       const created = await request(app)
