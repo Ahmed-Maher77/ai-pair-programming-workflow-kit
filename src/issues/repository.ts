@@ -5,6 +5,7 @@ import type {
   IssuePriority,
   IssueSort,
   IssueStatus,
+  IssueSummary,
   UpdateIssueInput,
 } from './types.js';
 
@@ -25,6 +26,10 @@ interface IssueRow {
   status: IssueStatus;
   priority: IssuePriority;
   created_at: string;
+}
+
+function escapeLikePattern(value: string): string {
+  return value.replace(/[\\%_]/g, '\\$&');
 }
 
 function mapRowToIssue(row: IssueRow): Issue {
@@ -77,6 +82,11 @@ export class IssueRepository {
       conditions.push('priority = ?');
       params.push(filter.priority);
     }
+    if (filter.search !== undefined) {
+      const pattern = `%${escapeLikePattern(filter.search)}%`;
+      conditions.push("(title LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\')");
+      params.push(pattern, pattern);
+    }
 
     const orderBy = ORDER_BY[filter.sort ?? 'default'];
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
@@ -88,6 +98,30 @@ export class IssueRepository {
     `);
     const rows = stmt.all(...params) as unknown as IssueRow[];
     return rows.map(mapRowToIssue);
+  }
+
+  /**
+   * Computes summary counts across the entire `issues` table (ignoring any list filters):
+   * - `total`: count of all issues regardless of status (`open`, `in_progress`, and `closed`).
+   * - `open`: count of issues with `status = 'open'`.
+   * - `closed`: count of issues with `status = 'closed'`.
+   */
+  getSummary(): IssueSummary {
+    const stmt = this.db.prepare(`
+      SELECT
+        COUNT(*) AS total,
+        SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END) AS open,
+        SUM(CASE WHEN status = 'closed' THEN 1 ELSE 0 END) AS closed
+      FROM issues
+    `);
+    const row = stmt.get() as
+      | { total: number; open: number | null; closed: number | null }
+      | undefined;
+    return {
+      total: Number(row?.total ?? 0),
+      open: Number(row?.open ?? 0),
+      closed: Number(row?.closed ?? 0),
+    };
   }
 
   findById(id: string): Issue | null {

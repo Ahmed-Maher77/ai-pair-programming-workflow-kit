@@ -46,4 +46,15 @@ export interface IssueFilter {
   status?: IssueStatus;
   priority?: IssuePriority;
   sort?: IssueSort;
+  search?: string;
+}
+
+/**
+ * Full-dataset issue count summary.
+ * `total` includes all statuses (`open`, `in_progress`, `closed`).
+ */
+export interface IssueSummary {
+  total: number;
+  open: number;
+  closed: number;
 }

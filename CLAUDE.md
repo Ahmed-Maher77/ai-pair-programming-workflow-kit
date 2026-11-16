@@ -33,16 +33,22 @@ ai-pair-programming-workflow-kit/
 └── tests/
     ├── issues.repository.test.ts    # Repository unit tests (:memory: DB)
     └── issues.api.test.ts           # Supertest API integration tests
+└── ui/                              # Angular Issue Tracker frontend (Vitest + proxy.conf.json)
+    └── src/app/
+        ├── core/                    # Issue models & typed IssueApiService
+        └── features/issues/         # Signal store, issues-page, filters, table, form, details
 ```
 
 ## Technology Stack & Commands
 
-- **Stack:** Node.js 24 (ESM), TypeScript 5, Express 4, built-in `node:sqlite` (`DatabaseSync`), Vitest, Supertest, `tsx`.
+- **Stack:** Node.js 24 (ESM), TypeScript 5, Express 4, built-in `node:sqlite` (`DatabaseSync`), Vitest, Supertest, `tsx`, Angular 21 (standalone components, signals, Vitest).
 - **Commands:**
   - `npm run dev` — Start development server with `tsx watch src/server.ts`
+  - `npm run dev:ui` — Start Angular UI dev server (`http://localhost:4200`, proxies `/api` to `:3000`)
   - `npm run build` — Compile TypeScript to `dist/`
   - `npm run typecheck` — Run `tsc --noEmit`
-  - `npm test` — Run Vitest test suite (`vitest run`)
+  - `npm test` — Run API/workflow Vitest suite followed by Angular UI Vitest suite (`test:all`)
+  - `npm run test:ui` — Run Angular UI Vitest suite (`npm --prefix ui test -- --watch=false`)
   - `npm run seed` — Populate the SQLite database (`DATABASE_PATH`, default `./data/issues.db`) with sample issues
 
 ## Coding Conventions

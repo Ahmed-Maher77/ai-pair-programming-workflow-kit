@@ -31,7 +31,12 @@ npm run seed
 # Production build & start
 npm run build
 npm start
+
+# Angular UI dev server (proxies /api -> http://localhost:3000)
+npm run dev:ui
 ```
+
+Open [http://localhost:4200](http://localhost:4200) while both `npm run dev` and `npm run dev:ui` are running. See [`docs/ui.md`](./docs/ui.md) for the UI architecture (including why the Express backend was retained instead of NestJS), summary count rules, and manual E2E smoke flow.
 
 ## Testing & Typechecking
 
@@ -39,8 +44,11 @@ npm start
 # Typecheck without emitting files
 npm run typecheck
 
-# Run unit and API tests (uses :memory: SQLite)
+# Run all unit, API, workflow, and Angular UI tests
 npm test
+
+# Run Angular UI tests only
+npm run test:ui
 ```
 
 ## API Endpoints
@@ -48,7 +56,8 @@ npm test
 | Method | Path | Description |
 | --- | --- | --- |
 | `POST` | `/issues` | Create a new issue |
-| `GET` | `/issues` | List issues (supports optional `?status=` and `?priority=` filters and `?sort=priority`) ordered by `createdAt` desc by default; `sort=priority` orders high, medium, low (newest first within each priority) |
+| `GET` | `/issues` | List issues (supports optional `?search=`, `?status=`, `?priority=` filters and `?sort=priority`) ordered by `createdAt` desc by default; `sort=priority` orders high, medium, low (newest first within each priority) |
+| `GET` | `/issues/summary` | Get full-dataset issue counts (`{ total, open, closed }`; `total` includes `in_progress`, ignores filters) |
 | `GET` | `/issues/:id` | Get a single issue by ID |
 | `PATCH` | `/issues/:id` | Partially update an issue |
 | `DELETE` | `/issues/:id` | Delete an issue |
@@ -113,3 +122,4 @@ See [`docs/architecture.md`](./docs/architecture.md), [`docs/failure-scenarios.m
 - [x] README with setup, execution instructions, and checklist
 - [x] Demo script and captured logs (`docs/demo-script.md`, `docs/evidence/`)
 - [x] Live end-to-end Claude Code run of `/implement-feature` (`priority-sorting`): planner → developer → reviewer → gate, with raw transcripts (`docs/evidence/live-run/`)
+- [x] Angular Issue Tracker UI (`ui/`, `GET /issues?search=`, `GET /issues/summary`, Vitest UI suite, `docs/ui.md`, `docs/evidence/ui/`) — *Note: Express backend retained instead of NestJS; manual browser E2E smoke flow documented in `docs/ui.md`*

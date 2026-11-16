@@ -6,9 +6,12 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
+    "dev:ui": "npm --prefix ui start",
     "build": "tsc",
     "start": "node dist/server.js",
-    "test": "vitest run",
+    "test": "npm run test:all",
+    "test:ui": "npm --prefix ui test -- --watch=false",
+    "test:all": "vitest run && npm run test:ui",
     "typecheck": "tsc --noEmit",
     "seed": "tsx scripts/seed.ts",
     "workflow:validate": "tsx scripts/workflow/validate-handoff.ts",

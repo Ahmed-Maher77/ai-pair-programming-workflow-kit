@@ -296,6 +296,80 @@ describe('Issues API', () => {
     });
   });
 
+  describe('GET /issues?search=', () => {
+    it('searches title and description case-insensitively and combines with status, priority, and sort', async () => {
+      await request(app).post('/issues').send({
+        title: 'Auth timeout',
+        description: 'Token expires early',
+        status: 'open',
+        priority: 'high',
+      });
+      await request(app).post('/issues').send({
+        title: 'UI glitch',
+        description: 'Auth button misaligned',
+        status: 'closed',
+        priority: 'low',
+      });
+      await request(app).post('/issues').send({
+        title: 'Other issue',
+        description: 'Database migration',
+        status: 'open',
+        priority: 'high',
+      });
+
+      const searchOnly = await request(app).get('/issues?search=AUTH');
+      expect(searchOnly.status).toBe(200);
+      expect(searchOnly.body).toHaveLength(2);
+
+      const combined = await request(app).get('/issues?search=auth&status=open&priority=high');
+      expect(combined.status).toBe(200);
+      expect(combined.body).toHaveLength(1);
+      expect(combined.body[0].title).toBe('Auth timeout');
+    });
+
+    it('treats empty or whitespace-only search as absent', async () => {
+      await request(app).post('/issues').send({ title: 'First issue' });
+      await request(app).post('/issues').send({ title: 'Second issue' });
+
+      const res = await request(app).get('/issues?search=%20%20%20');
+      expect(res.status).toBe(200);
+      expect(res.body).toHaveLength(2);
+    });
+
+    it('escapes % wildcard in search so it does not match everything', async () => {
+      await request(app).post('/issues').send({ title: '100% CPU usage' });
+      await request(app).post('/issues').send({ title: 'Normal issue' });
+
+      const res = await request(app).get(`/issues?search=${encodeURIComponent('%')}`);
+      expect(res.status).toBe(200);
+      expect(res.body).toHaveLength(1);
+      expect(res.body[0].title).toBe('100% CPU usage');
+    });
+
+    it('returns 400 when search exceeds 200 characters', async () => {
+      const longSearch = 'a'.repeat(201);
+      const res = await request(app).get(`/issues?search=${longSearch}`);
+      expect(res.status).toBe(400);
+      expect(res.body.error.code).toBe('VALIDATION_ERROR');
+    });
+  });
+
+  describe('GET /issues/summary', () => {
+    it('returns { total, open, closed } over full dataset including in_progress in total', async () => {
+      const empty = await request(app).get('/issues/summary');
+      expect(empty.status).toBe(200);
+      expect(empty.body).toEqual({ total: 0, open: 0, closed: 0 });
+
+      await request(app).post('/issues').send({ title: 'Open one', status: 'open' });
+      await request(app).post('/issues').send({ title: 'In progress one', status: 'in_progress' });
+      await request(app).post('/issues').send({ title: 'Closed one', status: 'closed' });
+
+      const res = await request(app).get('/issues/summary');
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({ total: 3, open: 1, closed: 1 });
+    });
+  });
+
   describe('GET /issues/:id', () => {
     it('returns the requested issue', async () => {
       const created = await request(app)

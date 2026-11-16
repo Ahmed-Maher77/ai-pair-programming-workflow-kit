@@ -1,0 +1,12 @@
+{
+  "task_id": "issue-tracker-ui",
+  "stage": "completed",
+  "completed_stages": [
+    "planning",
+    "completed"
+  ],
+  "plan_file": ".ai-workflow/checkpoints/issue-tracker-ui.plan.json",
+  "implementation_report": ".ai-workflow/checkpoints/issue-tracker-ui.report.json",
+  "review_report": ".ai-workflow/checkpoints/issue-tracker-ui.review.json",
+  "last_updated": "2026-11-16T11:04:56.250Z"
+}

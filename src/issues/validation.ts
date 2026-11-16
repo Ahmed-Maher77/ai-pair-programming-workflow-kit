@@ -62,6 +62,24 @@ function validateSort(value: unknown): IssueSort {
   return value as IssueSort;
 }
 
+const MAX_SEARCH_LENGTH = 200;
+
+function validateSearch(value: unknown): string | undefined {
+  if (typeof value !== 'string') {
+    throw new ValidationError('Field "search" must be a string.');
+  }
+  const trimmed = value.trim();
+  if (trimmed.length === 0) {
+    return undefined;
+  }
+  if (trimmed.length > MAX_SEARCH_LENGTH) {
+    throw new ValidationError(
+      `Field "search" must be at most ${MAX_SEARCH_LENGTH} characters after trimming.`,
+    );
+  }
+  return trimmed;
+}
+
 /**
  * Validates and normalizes input for creating an issue.
  */
@@ -129,6 +147,12 @@ export function validateIssueFilter(raw: unknown): IssueFilter {
   }
   if (raw.sort !== undefined) {
     filter.sort = validateSort(raw.sort);
+  }
+  if (raw.search !== undefined) {
+    const search = validateSearch(raw.search);
+    if (search !== undefined) {
+      filter.search = search;
+    }
   }
   return filter;
 }

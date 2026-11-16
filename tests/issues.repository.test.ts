@@ -202,4 +202,102 @@ describe('IssueRepository', () => {
       expect(repository.findAll({}).map((i) => i.id)).toEqual(['l-new', 'm-mid', 'h-old']);
     });
   });
+
+  describe('search filtering and wildcard escaping', () => {
+    it('matches case-insensitively against title or description', () => {
+      repository.create({
+        id: '1',
+        title: 'Login redirect fails',
+        description: 'OAuth callback returns 500',
+        status: 'open',
+        priority: 'high',
+        createdAt: '2026-01-01T10:00:00.000Z',
+      });
+      repository.create({
+        id: '2',
+        title: 'Sidebar alignment',
+        description: 'Occurs on login screen',
+        status: 'closed',
+        priority: 'low',
+        createdAt: '2026-01-02T10:00:00.000Z',
+      });
+      repository.create({
+        id: '3',
+        title: 'Unrelated bug',
+        description: 'Nothing to see here',
+        status: 'open',
+        priority: 'medium',
+        createdAt: '2026-01-03T10:00:00.000Z',
+      });
+
+      expect(repository.findAll({ search: 'LOGIN' }).map((i) => i.id)).toEqual(['2', '1']);
+      expect(repository.findAll({ search: 'oauth' }).map((i) => i.id)).toEqual(['1']);
+      expect(
+        repository.findAll({ search: 'login', status: 'open', priority: 'high' }).map((i) => i.id),
+      ).toEqual(['1']);
+    });
+
+    it('escapes %, _, and \\ wildcards so literal characters are matched', () => {
+      repository.create({
+        id: 'pct',
+        title: '100% CPU spike',
+        description: 'Occurs under load',
+        status: 'open',
+        priority: 'high',
+        createdAt: '2026-01-01T10:00:00.000Z',
+      });
+      repository.create({
+        id: 'under',
+        title: 'user_id missing',
+        description: 'Payload issue',
+        status: 'open',
+        priority: 'medium',
+        createdAt: '2026-01-02T10:00:00.000Z',
+      });
+      repository.create({
+        id: 'slash',
+        title: 'Windows C:\\temp path',
+        description: 'Path separator',
+        status: 'open',
+        priority: 'low',
+        createdAt: '2026-01-03T10:00:00.000Z',
+      });
+      repository.create({
+        id: 'plain',
+        title: 'Normal issue',
+        description: 'No special chars',
+        status: 'open',
+        priority: 'low',
+        createdAt: '2026-01-04T10:00:00.000Z',
+      });
+
+      expect(repository.findAll({ search: '%' }).map((i) => i.id)).toEqual(['pct']);
+      expect(repository.findAll({ search: '_' }).map((i) => i.id)).toEqual(['under']);
+      expect(repository.findAll({ search: '\\' }).map((i) => i.id)).toEqual(['slash']);
+    });
+  });
+
+  describe('getSummary', () => {
+    it('returns zeroes when no issues exist', () => {
+      expect(repository.getSummary()).toEqual({ total: 0, open: 0, closed: 0 });
+    });
+
+    it('returns full-dataset counts where total includes in_progress', () => {
+      const make = (id: string, status: Issue['status']): Issue => ({
+        id,
+        title: `Issue ${id}`,
+        description: '',
+        status,
+        priority: 'medium',
+        createdAt: '2026-01-01T10:00:00.000Z',
+      });
+
+      repository.create(make('1', 'open'));
+      repository.create(make('2', 'open'));
+      repository.create(make('3', 'in_progress'));
+      repository.create(make('4', 'closed'));
+
+      expect(repository.getSummary()).toEqual({ total: 4, open: 2, closed: 1 });
+    });
+  });
 });

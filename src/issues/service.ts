@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { NotFoundError } from '../errors.js';
 import type { IssueRepository } from './repository.js';
-import type { Issue } from './types.js';
+import type { Issue, IssueSummary } from './types.js';
 import {
   validateCreateIssueInput,
   validateIssueFilter,
@@ -30,6 +30,15 @@ export class IssueService {
   listIssues(rawFilter?: unknown): Issue[] {
     const filter = validateIssueFilter(rawFilter);
     return this.repository.findAll(filter);
+  }
+
+  /**
+   * Returns full-dataset issue counts ignoring any active filters:
+   * `total` includes `open`, `in_progress`, and `closed`; `open` counts `status = 'open'`;
+   * `closed` counts `status = 'closed'`.
+   */
+  getSummary(): IssueSummary {
+    return this.repository.getSummary();
   }
 
   getIssueById(id: string): Issue {

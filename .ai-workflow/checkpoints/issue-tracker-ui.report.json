@@ -1,0 +1,50 @@
+{
+  "task_id": "issue-tracker-ui",
+  "status": "completed",
+  "changed_files": [
+    "src/issues/types.ts",
+    "src/issues/validation.ts",
+    "src/issues/repository.ts",
+    "src/issues/service.ts",
+    "src/issues/routes.ts",
+    "tests/issues.repository.test.ts",
+    "tests/issues.api.test.ts",
+    "ui/",
+    "package.json",
+    "vitest.config.ts",
+    "scripts/workflow/gate.ts",
+    "docs/ui.md",
+    "docs/evidence/ui/01-failing-filter-test.txt",
+    "docs/evidence/ui/02-filter-test-fixed.txt",
+    "docs/evidence/ui/03-gate.txt",
+    "README.md",
+    "CLAUDE.md"
+  ],
+  "tests_added": [
+    "tests/issues.repository.test.ts: search filtering, wildcard escaping (%, _, \\), and getSummary()",
+    "tests/issues.api.test.ts: GET /issues?search=, >200 char validation, % escaping, GET /issues/summary",
+    "ui/src/app/core/services/issue-api.service.spec.ts: HttpTestingController tests for list, summary, get, create, update",
+    "ui/src/app/features/issues/services/issues.store.spec.ts: filter combination, clearFilters, conflicting filter clear on create",
+    "ui/src/app/features/issues/pages/issues-page/issues-page.component.spec.ts: dashboard rendering, 3 empty states, API error + retry, combined filters, create validation + refresh, details panel + update + Escape close"
+  ],
+  "commands_executed": [
+    "npm run typecheck",
+    "npm test",
+    "npm --prefix ui test -- --watch=false",
+    "npm --prefix ui run build",
+    "npm run workflow:gate -- issue-tracker-ui"
+  ],
+  "test_results": [
+    "61/61 backend & workflow Vitest tests passed (6 test files)",
+    "13/13 Angular UI Vitest tests passed (4 test files)",
+    "tsc --noEmit exited 0",
+    "ng build exited 0"
+  ],
+  "known_limitations": [
+    "Scaffolded with @angular/cli@21 because @angular/cli@22.2.7 requires Node.js >=24.15.0 while the local environment runs v24.13.0.",
+    "Live browser E2E smoke test is documented in docs/ui.md for manual execution against running dev servers."
+  ],
+  "follow_up_required": [
+    "Human review and git commit/merge approval."
+  ]
+}

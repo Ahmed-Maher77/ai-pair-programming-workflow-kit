@@ -25,6 +25,15 @@ export function createIssuesRouter(service: IssueService): Router {
     }
   });
 
+  router.get('/summary', (_req, res, next) => {
+    try {
+      const summary = service.getSummary();
+      res.status(200).json(summary);
+    } catch (err) {
+      next(err);
+    }
+  });
+
   router.get('/:id', (req, res, next) => {
     try {
       const issue = service.getIssueById(req.params.id);

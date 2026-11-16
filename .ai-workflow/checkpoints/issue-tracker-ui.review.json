@@ -1,0 +1,38 @@
+{
+  "task_id": "issue-tracker-ui",
+  "decision": "approved",
+  "requirements_check": [
+    {
+      "requirement": "Backend GET /issues?search=<text> case-insensitive title/description match with escaped LIKE wildcards, trim, empty-as-absent, >200 char 400 validation",
+      "result": "pass",
+      "evidence": "Implemented in src/issues/validation.ts and src/issues/repository.ts using LIKE ? ESCAPE '\\'; verified by tests/issues.repository.test.ts and tests/issues.api.test.ts."
+    },
+    {
+      "requirement": "Backend GET /issues/summary registered before /:id returning { total, open, closed } over full dataset ignoring filters",
+      "result": "pass",
+      "evidence": "Registered before /:id in src/issues/routes.ts; documented in JSDoc (repository.ts, service.ts) and docs/ui.md; verified by tests/issues.repository.test.ts and tests/issues.api.test.ts."
+    },
+    {
+      "requirement": "Angular UI in ui/ with standalone components, signals, Vitest, and proxy.conf.json mapping /api -> http://localhost:3000 (no CORS on API)",
+      "result": "pass",
+      "evidence": "Scaffolded in ui/ with standalone components, signals, Vitest (@angular/build:unit-test), and ui/proxy.conf.json wired in ui/angular.json; no CORS added to src/app.ts."
+    },
+    {
+      "requirement": "UI structure, routes (/issues default), signal store with ~300ms debounced search, spec §5 elements, §7 styles, §8 responsiveness, §11 states, §12 accessibility",
+      "result": "pass",
+      "evidence": "Implemented core/models/issue.model.ts, core/services/issue-api.service.ts, features/issues/services/issues.store.ts, issues-page, issue-filters, issue-table, issue-form, issue-details, and styles.css CSS variables; verified by Angular Vitest suite and ng build."
+    },
+    {
+      "requirement": "Spec §13 component/unit tests, root package.json scripts, gate.ts timeout 240000, docs/ui.md, README.md, CLAUDE.md, and docs/evidence/ui/ artifacts",
+      "result": "pass",
+      "evidence": "All 13 UI tests and 61 API/workflow tests pass under root npm test; DEFAULT_TEST_TIMEOUT_MS set to 240_000 in scripts/workflow/gate.ts; docs/ui.md, README.md, CLAUDE.md, and docs/evidence/ui/01..03 created."
+    }
+  ],
+  "findings": [],
+  "tests_verified": [
+    "npm run typecheck (exit 0)",
+    "npm test — 61 backend/workflow tests + 13 Angular UI tests (exit 0)",
+    "npm --prefix ui run build (exit 0)"
+  ],
+  "reason": "All backend, frontend, test, documentation, and workflow evidence requirements are implemented and verified with zero critical or high findings."
+}

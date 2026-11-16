@@ -1,0 +1,62 @@
+{
+  "task_id": "issue-tracker-ui",
+  "summary": "Add backend search and summary endpoints to the Express Issue Tracker API, scaffold an Angular 22 Issue Tracker UI in ui/ with signal-based state, filters, create form, details side panel, accessibility, and Vitest unit/component tests, and wire root scripts, gate timeout, docs, and workflow evidence.",
+  "requirements": [
+    "Backend GET /issues?search=<text> case-insensitive match on title OR description, combinable with status, priority, and sort, using parameterised LIKE ? ESCAPE '\\' with %, _, \\ escaped, trimmed, empty treated as absent, >200 chars rejected with 400.",
+    "Backend GET /issues/summary registered before /:id returning { total, open, closed } over full dataset ignoring filters (total includes in_progress), documented in JSDoc and docs/ui.md.",
+    "Repository and API tests for search, wildcard escaping, and summary.",
+    "Angular 22 UI scaffolded in ui/ using standalone components, signals, Vitest, and proxy.conf.json mapping /api -> http://localhost:3000 with pathRewrite stripping /api (no CORS added to API).",
+    "Structure under ui/src/app/: core/models/issue.model.ts, core/services/issue-api.service.ts, features/issues/ (issues-page, issue-filters, issue-table, issue-form, issue-details), default route /issues with '' redirecting to it.",
+    "Signal-based feature store managing list, summary, search (debounced ~300ms), status, priority, selected issue, form visibility, loading, and error; filters sent to API and preserved while details open/close.",
+    "All spec §5 UI elements, §7 visual tokens/styles, §8 responsive layout, §11 loading/error/mutation states, §12 accessibility (semantic tags, aria-describedby, focus management, Escape to close, focus return), and §13 component/unit tests.",
+    "Root package.json scripts (dev:ui, test:ui, test:all, test) and gate.ts DEFAULT_TEST_TIMEOUT_MS raised to 240000.",
+    "Evidence files in docs/evidence/ui/ (01-failing-filter-test.txt, 02-filter-test-fixed.txt, 03-gate.txt), docs/ui.md, and updated README.md and CLAUDE.md."
+  ],
+  "acceptance_criteria": [
+    "npm run typecheck passes at repo root.",
+    "npm test (API + UI Vitest suites) passes with zero skipped or weakened tests.",
+    "npm --prefix ui run build succeeds.",
+    "npm run workflow:gate -- issue-tracker-ui passes all 3 gates."
+  ],
+  "affected_files": [
+    "src/issues/types.ts",
+    "src/issues/validation.ts",
+    "src/issues/repository.ts",
+    "src/issues/service.ts",
+    "src/issues/routes.ts",
+    "tests/issues.repository.test.ts",
+    "tests/issues.api.test.ts",
+    "ui/",
+    "package.json",
+    "scripts/workflow/gate.ts",
+    "docs/ui.md",
+    "docs/evidence/ui/01-failing-filter-test.txt",
+    "docs/evidence/ui/02-filter-test-fixed.txt",
+    "docs/evidence/ui/03-gate.txt",
+    "README.md",
+    "CLAUDE.md"
+  ],
+  "implementation_steps": [
+    "Extend backend types, validation, repository, service, and routes for GET /issues?search= and GET /issues/summary, and add repository + API tests.",
+    "Scaffold Angular 22 app in ui/, configure proxy.conf.json and HttpClient, and implement models, IssueApiService, and signal-based IssuesStore.",
+    "Implement issues-page, issue-filters, issue-table, issue-form, and issue-details components with spec §7 styles, §8 responsiveness, §11 states, and §12 accessibility.",
+    "Write filter-combination test first, capture failing output to docs/evidence/ui/01-failing-filter-test.txt, fix store, and capture passing output to docs/evidence/ui/02-filter-test-fixed.txt.",
+    "Add full Angular component/service tests covering spec §13.",
+    "Update root package.json scripts and scripts/workflow/gate.ts timeout.",
+    "Write docs/ui.md and update README.md and CLAUDE.md.",
+    "Run typecheck, npm test, ui build, and workflow:gate, saving gate output to docs/evidence/ui/03-gate.txt."
+  ],
+  "tests_to_add": [
+    "tests/issues.repository.test.ts: search matching title/description, case-insensitivity, combined filters, wildcard escaping (%, _, \\), getSummary counts.",
+    "tests/issues.api.test.ts: GET /issues?search=, >200 char 400 validation, wildcard escaping, GET /issues/summary.",
+    "ui/src/app/core/services/issue-api.service.spec.ts: HttpTestingController tests for list, summary, get, create, update.",
+    "ui/src/app/features/issues/services/issues.store.spec.ts: filter combination, debounce, clear filters, create/update refresh, error handling.",
+    "ui/src/app/features/issues/: component tests for issues-page, issue-filters, issue-table, issue-form, issue-details covering all spec §13 items."
+  ],
+  "risks": [
+    "Windows nvm path requires running commands directly in PowerShell rather than Standard Sandbox Mode.",
+    "Angular Vitest test run takes longer than 30s default gate timeout; mitigated by raising DEFAULT_TEST_TIMEOUT_MS to 240000.",
+    "GET /issues/summary must be registered before GET /issues/:id to avoid route parameter capture."
+  ],
+  "status": "ready"
+}

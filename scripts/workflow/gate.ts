@@ -20,7 +20,7 @@ export interface GateOptions {
   runTests?: (signal: AbortSignal) => Promise<{ exitCode: number; output: string }>;
 }
 
-const DEFAULT_TEST_TIMEOUT_MS = 30_000;
+const DEFAULT_TEST_TIMEOUT_MS = 240_000;
 
 /**
  * Executes `npm test` in rootDir and resolves with exit code and combined output.
