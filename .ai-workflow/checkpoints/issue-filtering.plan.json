@@ -1,0 +1,43 @@
+{
+  "task_id": "issue-filtering",
+  "summary": "Add optional status and priority query filtering to GET /issues using validated inputs and parameterized SQL.",
+  "requirements": [
+    "Support optional status query parameter on GET /issues (open, in_progress, closed)",
+    "Support optional priority query parameter on GET /issues (low, medium, high)",
+    "Support combining status and priority filters together with logical AND",
+    "Return HTTP 400 VALIDATION_ERROR when status or priority query parameter is invalid",
+    "Use parameterized SQL queries in IssueRepository with no string concatenation of user values"
+  ],
+  "acceptance_criteria": [
+    "GET /issues with no query params returns all issues ordered by createdAt descending",
+    "GET /issues?status=open returns only open issues",
+    "GET /issues?priority=high returns only high priority issues",
+    "GET /issues?status=in_progress&priority=high returns only matching issues",
+    "GET /issues?status=invalid or ?priority=invalid returns 400 with { error: { code: 'VALIDATION_ERROR', message } }"
+  ],
+  "affected_files": [
+    "src/issues/types.ts",
+    "src/issues/validation.ts",
+    "src/issues/repository.ts",
+    "src/issues/service.ts",
+    "src/issues/routes.ts",
+    "tests/issues.repository.test.ts",
+    "tests/issues.api.test.ts"
+  ],
+  "implementation_steps": [
+    "Add IssueFilter interface to src/issues/types.ts",
+    "Add validateIssueFilter(raw) in src/issues/validation.ts to validate optional status and priority",
+    "Update IssueRepository.findAll(filter?: IssueFilter) in src/issues/repository.ts using parameterized WHERE clauses",
+    "Update IssueService.listIssues(rawFilter?: unknown) in src/issues/service.ts to validate filter and call repository",
+    "Pass req.query to service.listIssues(req.query) in src/issues/routes.ts",
+    "Add repository and API tests in tests/issues.repository.test.ts and tests/issues.api.test.ts"
+  ],
+  "tests_to_add": [
+    "tests/issues.repository.test.ts: filter by status, filter by priority, filter by both",
+    "tests/issues.api.test.ts: GET /issues?status=..., ?priority=..., combined, and 400 on invalid status/priority"
+  ],
+  "risks": [
+    "Express query parameters can be arrays or non-strings (e.g. ?status=open&status=closed); validateIssueFilter must reject non-string values with 400."
+  ],
+  "status": "ready"
+}

@@ -1,0 +1,14 @@
+---
+description: Project coding standards, architecture, and safety rules for the Issue Tracker API
+globs: ["**/*.ts", "**/*.md"]
+alwaysApply: true
+---
+
+Follow the shared engineering standards in `AGENTS.md`:
+
+- Use TypeScript strict mode with ESM (`NodeNext`) and `.js` extensions on relative imports.
+- Maintain the layered structure under `src/issues/` (`types.ts`, `validation.ts`, `repository.ts`, `service.ts`, `routes.ts`).
+- Use `node:sqlite` (`DatabaseSync`) via `src/db.ts`; never add native SQLite packages.
+- Throw `ValidationError` (400) or `NotFoundError` (404) from `src/errors.ts` so `src/app.ts` formats `{ error: { code, message } }` consistently.
+- Run `npm run typecheck` and `npm test` after changes. Use `:memory:` DBs in tests.
+- Never commit, push, merge, or write secrets into files.

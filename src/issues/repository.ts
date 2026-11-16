@@ -1,0 +1,124 @@
+import type { DatabaseSync } from 'node:sqlite';
+import type {
+  Issue,
+  IssueFilter,
+  IssuePriority,
+  IssueStatus,
+  UpdateIssueInput,
+} from './types.js';
+
+interface IssueRow {
+  id: string;
+  title: string;
+  description: string;
+  status: IssueStatus;
+  priority: IssuePriority;
+  created_at: string;
+}
+
+function mapRowToIssue(row: IssueRow): Issue {
+  return {
+    id: row.id,
+    title: row.title,
+    description: row.description,
+    status: row.status,
+    priority: row.priority,
+    createdAt: row.created_at,
+  };
+}
+
+/**
+ * SQLite-backed persistence repository for issues.
+ */
+export class IssueRepository {
+  constructor(private readonly db: DatabaseSync) {}
+
+  create(issue: Issue): Issue {
+    const stmt = this.db.prepare(`
+      INSERT INTO issues (id, title, description, status, priority, created_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `);
+    stmt.run(
+      issue.id,
+      issue.title,
+      issue.description,
+      issue.status,
+      issue.priority,
+      issue.createdAt,
+    );
+    return issue;
+  }
+
+  /**
+   * Returns issues matching optional status/priority filters, ordered by createdAt descending.
+   */
+  findAll(filter: IssueFilter = {}): Issue[] {
+    const conditions: string[] = [];
+    const params: string[] = [];
+
+    if (filter.status !== undefined) {
+      conditions.push('status = ?');
+      params.push(filter.status);
+    }
+    if (filter.priority !== undefined) {
+      conditions.push('priority = ?');
+      params.push(filter.priority);
+    }
+
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const stmt = this.db.prepare(`
+      SELECT id, title, description, status, priority, created_at
+      FROM issues
+      ${whereClause}
+      ORDER BY created_at DESC, rowid DESC
+    `);
+    const rows = stmt.all(...params) as unknown as IssueRow[];
+    return rows.map(mapRowToIssue);
+  }
+
+  findById(id: string): Issue | null {
+    const stmt = this.db.prepare(`
+      SELECT id, title, description, status, priority, created_at
+      FROM issues
+      WHERE id = ?
+    `);
+    const row = stmt.get(id) as unknown as IssueRow | undefined;
+    return row ? mapRowToIssue(row) : null;
+  }
+
+  update(id: string, fields: UpdateIssueInput): Issue | null {
+    const existing = this.findById(id);
+    if (!existing) {
+      return null;
+    }
+
+    const updated: Issue = {
+      ...existing,
+      ...(fields.title !== undefined ? { title: fields.title } : {}),
+      ...(fields.description !== undefined ? { description: fields.description } : {}),
+      ...(fields.status !== undefined ? { status: fields.status } : {}),
+      ...(fields.priority !== undefined ? { priority: fields.priority } : {}),
+    };
+
+    const stmt = this.db.prepare(`
+      UPDATE issues
+      SET title = ?, description = ?, status = ?, priority = ?
+      WHERE id = ?
+    `);
+    stmt.run(
+      updated.title,
+      updated.description,
+      updated.status,
+      updated.priority,
+      id,
+    );
+
+    return updated;
+  }
+
+  delete(id: string): boolean {
+    const stmt = this.db.prepare(`DELETE FROM issues WHERE id = ?`);
+    const result = stmt.run(id);
+    return Number(result.changes) > 0;
+  }
+}

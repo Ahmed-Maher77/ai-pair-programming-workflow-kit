@@ -1,0 +1,33 @@
+{
+  "task_id": "issue-filtering",
+  "decision": "changes_requested",
+  "requirements_check": [
+    {
+      "requirement": "Support optional status query parameter on GET /issues",
+      "result": "pass",
+      "evidence": "src/issues/repository.ts findAll filters by status = ? using parameterized SQL"
+    },
+    {
+      "requirement": "Support optional priority query parameter on GET /issues",
+      "result": "pass",
+      "evidence": "src/issues/repository.ts findAll filters by priority = ? using parameterized SQL"
+    },
+    {
+      "requirement": "Return HTTP 400 VALIDATION_ERROR when status or priority query parameter is invalid",
+      "result": "fail",
+      "evidence": "tests/issues.api.test.ts failed because validateIssueFilter in src/issues/validation.ts does not validate status/priority values"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "high",
+      "file": "src/issues/validation.ts",
+      "description": "validateIssueFilter casts raw.status and raw.priority without checking ISSUE_STATUSES or ISSUE_PRIORITIES, allowing invalid query values to return 200 instead of 400 VALIDATION_ERROR.",
+      "suggested_fix": "Call validateStatus(raw.status) and validatePriority(raw.priority) when status/priority are provided in validateIssueFilter."
+    }
+  ],
+  "tests_verified": [
+    "tests/issues.api.test.ts: 1 failed (invalid query parameter test returned 200 instead of 400)"
+  ],
+  "reason": "Controlled failure demo: missing query parameter validation causes API test failure and Gate 2/3 block."
+}

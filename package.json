@@ -1,0 +1,32 @@
+{
+  "name": "ai-pair-programming-workflow-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Issue Tracker API and AI Pair Programming Workflow Kit (Phase 1 Foundation)",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "seed": "tsx scripts/seed.ts",
+    "workflow:validate": "tsx scripts/workflow/validate-handoff.ts",
+    "workflow:checkpoint": "tsx scripts/workflow/checkpoint.ts",
+    "workflow:gate": "tsx scripts/workflow/gate.ts",
+    "workflow:tool-guard": "tsx scripts/workflow/tool-guard.ts"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^24.0.0",
+    "@types/supertest": "^6.0.2",
+    "ajv": "^8.20.0",
+    "supertest": "^7.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.0"
+  }
+}

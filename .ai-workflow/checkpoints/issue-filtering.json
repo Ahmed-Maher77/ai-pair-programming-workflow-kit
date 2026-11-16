@@ -1,0 +1,14 @@
+{
+  "task_id": "issue-filtering",
+  "stage": "completed",
+  "completed_stages": [
+    "planning",
+    "implementation",
+    "review",
+    "completed"
+  ],
+  "plan_file": ".ai-workflow/checkpoints/issue-filtering.plan.json",
+  "implementation_report": ".ai-workflow/checkpoints/issue-filtering.report.json",
+  "review_report": ".ai-workflow/checkpoints/issue-filtering.review.json",
+  "last_updated": "2026-11-16T00:56:22.582Z"
+}

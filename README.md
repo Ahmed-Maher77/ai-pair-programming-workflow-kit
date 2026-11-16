@@ -1,0 +1,114 @@
+# AI Pair Programming Workflow Kit — Issue Tracker API
+
+A small, layered **Issue Tracker REST API** built with TypeScript, Express 4, and Node.js 24's built-in `node:sqlite` module. It serves as the demonstration repository for the AI Pair Programming Workflow Kit (Phase 1: Foundation).
+
+## Prerequisites
+
+- **Node.js** 24+ (uses built-in `node:sqlite`)
+- **npm**
+
+## Setup
+
+```bash
+npm install
+cp .env.example .env
+```
+
+Environment variables (see `.env.example`):
+- `PORT` — HTTP port (default: `3000`)
+- `DATABASE_PATH` — SQLite database file path (default: `./data/issues.db`)
+- `GITHUB_TOKEN` — Optional placeholder for future GitHub MCP integration (leave empty for local dev)
+
+## Running the API
+
+```bash
+# Development server (auto-reloads on file changes)
+npm run dev
+
+# Seed sample issues into DATABASE_PATH
+npm run seed
+
+# Production build & start
+npm run build
+npm start
+```
+
+## Testing & Typechecking
+
+```bash
+# Typecheck without emitting files
+npm run typecheck
+
+# Run unit and API tests (uses :memory: SQLite)
+npm test
+```
+
+## API Endpoints
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `POST` | `/issues` | Create a new issue |
+| `GET` | `/issues` | List issues (supports optional `?status=` and `?priority=` filters) ordered by `createdAt` desc |
+| `GET` | `/issues/:id` | Get a single issue by ID |
+| `PATCH` | `/issues/:id` | Partially update an issue |
+| `DELETE` | `/issues/:id` | Delete an issue |
+
+Errors return JSON in the format:
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Description of the error."
+  }
+}
+```
+
+## AI Tool Configuration
+
+- [`AGENTS.md`](./AGENTS.md) — Tool-neutral shared engineering standards
+- [`CLAUDE.md`](./CLAUDE.md) — Claude Code project context, commands, guardrails, and agent routing
+- [`.claude/agents/`](./.claude/agents) — Specialized subagents (`planner`, `developer`, `reviewer`)
+- [`.claude/skills/`](./.claude/skills) — Reusable skills (`feature-planning`, `implementation`, `code-review`)
+- [`.claude/commands/`](./.claude/commands) — Workflow commands (`/implement-feature`, `/review-changes`)
+- [`.claude/settings.json`](./.claude/settings.json) — Allowed and denied bash permissions
+- [`.mcp.json`](./.mcp.json) — Filesystem, GitHub (`${GITHUB_TOKEN}`), and read-only SQLite MCP configuration
+- [`.cursor/rules/project-guidelines.mdc`](./.cursor/rules/project-guidelines.mdc) — Cursor project rules
+- [`.github/copilot-instructions.md`](./.github/copilot-instructions.md) & [`.github/prompts/`](./.github/prompts) — GitHub Copilot repository instructions and lightweight prompts
+
+## Workflow Scripts & Reliability Gates
+
+```bash
+# Validate a handoff JSON against its JSON Schema (plan | report | review)
+npm run workflow:validate -- plan .ai-workflow/checkpoints/issue-filtering.plan.json
+
+# Save, inspect, or resume a workflow checkpoint
+npm run workflow:checkpoint -- save issue-filtering planning
+npm run workflow:checkpoint -- show issue-filtering
+npm run workflow:checkpoint -- resume issue-filtering
+
+# Evaluate fail-closed quality & review gates (runs npm test with bounded timeout)
+npm run workflow:gate -- issue-filtering
+
+# Verify a tool name against .claude/agents/*.md + .mcp.json allowlists
+npm run workflow:tool-guard -- github_delete_repo
+```
+
+See [`docs/architecture.md`](./docs/architecture.md), [`docs/failure-scenarios.md`](./docs/failure-scenarios.md), [`docs/mcp-setup.md`](./docs/mcp-setup.md), and [`docs/demo-script.md`](./docs/demo-script.md) for full details.
+
+## Deliverables Checklist (Spec §18)
+
+- [x] Working Issue Tracker API and tests (`src/`, `tests/`, `GET /issues?status=&priority=`)
+- [x] `CLAUDE.md` with project context, standards, and agent routing
+- [x] Cursor project rules (`.cursor/rules/project-guidelines.mdc`) — *unverified in live Cursor IDE (manual demo required)*
+- [x] GitHub Copilot repository instructions & prompts (`.github/copilot-instructions.md`, `.github/prompts/`) — *unverified in live Copilot IDE (manual demo required)*
+- [x] Three subagent definitions (`.claude/agents/{planner,developer,reviewer}.md`)
+- [x] Three reusable skill definitions (`.claude/skills/{feature-planning,implementation,code-review}/SKILL.md`)
+- [x] Two workflow commands (`.claude/commands/{implement-feature,review-changes}.md`)
+- [x] Filesystem, GitHub, and SQLite MCP configuration & documentation (`.mcp.json`, `docs/mcp-setup.md`) — *live MCP server execution unverified (GitHub MCP requires Docker + `GITHUB_TOKEN`; Filesystem/SQLite MCP require live client session)*
+- [x] Three handoff schemas (`.ai-workflow/schemas/*.schema.json`)
+- [x] Checkpoint example & resume inspection (`.ai-workflow/checkpoints/issue-filtering.json`, `docs/evidence/06-checkpoint-resume.txt`)
+- [x] Failure-handling documentation & captured evidence (`docs/failure-scenarios.md`, `docs/evidence/01..06`)
+- [x] Fail-closed review-gate behavior and evidence (`scripts/workflow/gate.ts`, `docs/evidence/01-gate-blocked-failing-test.txt`, `docs/evidence/03-gate-passed.txt`)
+- [x] README with setup, execution instructions, and checklist
+- [x] Demo script and captured logs (`docs/demo-script.md`, `docs/evidence/`)

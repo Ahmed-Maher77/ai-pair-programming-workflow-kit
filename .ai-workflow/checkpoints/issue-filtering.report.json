@@ -1,0 +1,32 @@
+{
+  "task_id": "issue-filtering",
+  "status": "completed",
+  "changed_files": [
+    "src/issues/types.ts",
+    "src/issues/validation.ts",
+    "src/issues/repository.ts",
+    "src/issues/service.ts",
+    "src/issues/routes.ts",
+    "tests/issues.repository.test.ts",
+    "tests/issues.api.test.ts"
+  ],
+  "tests_added": [
+    "tests/issues.repository.test.ts: filters issues by status, priority, and both",
+    "tests/issues.api.test.ts: filters issues by status, priority, or both",
+    "tests/issues.api.test.ts: returns 400 when status or priority query parameter is invalid"
+  ],
+  "commands_executed": [
+    "npm run typecheck",
+    "npm test"
+  ],
+  "test_results": [
+    "npm run typecheck: 0 errors",
+    "npm test: 6 test files passed, 38 tests passed"
+  ],
+  "known_limitations": [
+    "Filtering supports exact single-value match for status and priority; multi-value OR filtering is out of scope."
+  ],
+  "follow_up_required": [
+    "Human review and approval before git commit or merge."
+  ]
+}

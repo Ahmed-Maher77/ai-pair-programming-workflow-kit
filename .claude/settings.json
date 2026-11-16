@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm test:*)",
+      "Bash(npm run typecheck:*)"
+    ],
+    "deny": [
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(git merge:*)",
+      "Bash(rm -rf:*)",
+      "Bash(npm publish:*)",
+      "mcp__sqlite__write_query",
+      "mcp__sqlite__create_table",
+      "mcp__sqlite__append_insight"
+    ]
+  }
+}
