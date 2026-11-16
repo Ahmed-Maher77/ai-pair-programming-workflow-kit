@@ -103,7 +103,7 @@ import { CreateIssuePayload, IssuePriority } from '../../../../core/models/issue
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.35);
+      background: var(--backdrop-modal);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -114,23 +114,25 @@ import { CreateIssuePayload, IssuePriority } from '../../../../core/models/issue
     .modal-card {
       width: 100%;
       max-width: 480px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--row-shadow);
     }
 
     .modal-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
     h2 {
       margin: 0;
       font-size: 18px;
-      font-weight: 600;
+      font-weight: 700;
+      color: var(--text);
     }
 
     .form-field {
@@ -143,18 +145,18 @@ import { CreateIssuePayload, IssuePriority } from '../../../../core/models/issue
     label {
       font-size: 13px;
       font-weight: 600;
-      color: var(--text-primary);
+      color: var(--text);
     }
 
     input,
     select,
     textarea {
       width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      background: var(--bg-surface);
-      color: var(--text-primary);
+      padding: 9px 12px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      background: var(--surface-muted);
+      color: var(--text);
     }
 
     textarea {
@@ -164,7 +166,7 @@ import { CreateIssuePayload, IssuePriority } from '../../../../core/models/issue
     .field-error {
       margin: 0;
       font-size: 12px;
-      color: var(--error-text);
+      color: var(--error-fg);
     }
 
     .api-error {
@@ -172,8 +174,8 @@ import { CreateIssuePayload, IssuePriority } from '../../../../core/models/issue
       padding: 10px 12px;
       background: var(--error-bg);
       border: 1px solid var(--error-border);
-      border-radius: var(--radius-sm);
-      color: var(--error-text);
+      border-radius: var(--radius-md);
+      color: var(--error-fg);
       font-size: 13px;
     }
 
@@ -181,34 +183,41 @@ import { CreateIssuePayload, IssuePriority } from '../../../../core/models/issue
       display: flex;
       justify-content: flex-end;
       gap: 10px;
-      margin-top: 16px;
+      margin-top: 18px;
     }
 
     .btn-primary {
       height: 36px;
-      padding: 0 14px;
-      border: 1px solid var(--accent-primary);
-      border-radius: var(--radius-sm);
-      background: var(--accent-primary);
-      color: #ffffff;
-      font-weight: 600;
+      padding: 0 16px;
+      border: 1px solid var(--brand);
+      border-radius: var(--radius-md);
+      background: var(--brand);
+      color: var(--on-brand);
+      font-weight: 500;
       cursor: pointer;
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: var(--accent-primary-hover);
+      background: var(--brand-hover);
+      border-color: var(--brand-hover);
     }
 
     .btn-secondary,
     .btn-close {
       height: 36px;
       padding: 0 12px;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      background: var(--bg-surface);
-      color: var(--text-primary);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      color: var(--text-secondary);
       font-weight: 500;
       cursor: pointer;
+    }
+
+    .btn-secondary:hover:not(:disabled),
+    .btn-close:hover:not(:disabled) {
+      background: var(--surface-muted);
+      color: var(--text);
     }
 
     .btn-primary:disabled,

@@ -59,14 +59,33 @@ describe('IssuesPageComponent', () => {
     fixture.detectChanges();
   }
 
-  it('renders loading state, then issues and full-dataset summary from API data', () => {
-    flushInitialLoad();
+  function getTabButton(label: string): HTMLButtonElement {
+    const tabs = Array.from(
+      fixture.nativeElement.querySelectorAll('[role="tab"]') as NodeListOf<HTMLButtonElement>,
+    );
+    const match = tabs.find((tab) =>
+      tab.querySelector('.tab-label')?.textContent?.trim() === label,
+    );
+    if (!match) {
+      throw new Error(`Tab "${label}" not found`);
+    }
+    return match;
+  }
+
+  it('renders loading state, then issues and full-dataset tab counts from API data', () => {
+    flushInitialLoad(issuesFixture, { total: 5, open: 2, closed: 1 });
 
     const text = fixture.nativeElement.textContent as string;
-    expect(text).toContain('Issue Tracker');
-    expect(text).toContain('All issues (full dataset)');
+    expect(text).toContain('Issues');
+    expect(text).toContain('Counts cover all issues');
     expect(text).toContain('Fix login redirect');
     expect(text).toContain('Update README');
+    expect(text).toContain('1\u20132 of 2');
+
+    expect(getTabButton('All').querySelector('.tab-chip')?.textContent?.trim()).toBe('5');
+    expect(getTabButton('Open').querySelector('.tab-chip')?.textContent?.trim()).toBe('2');
+    expect(getTabButton('In progress').querySelector('.tab-chip')?.textContent?.trim()).toBe('2');
+    expect(getTabButton('Closed').querySelector('.tab-chip')?.textContent?.trim()).toBe('1');
 
     const rows = fixture.nativeElement.querySelectorAll('tbody tr');
     expect(rows.length).toBe(2);
@@ -86,11 +105,7 @@ describe('IssuesPageComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('No issues match "missing".');
 
-    const statusSelect = fixture.nativeElement.querySelector(
-      '#issue-status-filter',
-    ) as HTMLSelectElement;
-    statusSelect.value = 'open';
-    statusSelect.dispatchEvent(new Event('change'));
+    getTabButton('Open').click();
     httpMock.expectOne('/api/issues?search=missing&status=open').flush([]);
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain(
@@ -120,16 +135,29 @@ describe('IssuesPageComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Fix login redirect');
   });
 
-  it('filters by status, priority, search and restores list on Clear filters', () => {
+  it('reloads dashboard when Refresh button is clicked', () => {
     flushInitialLoad();
 
-    const statusSelect = fixture.nativeElement.querySelector(
-      '#issue-status-filter',
-    ) as HTMLSelectElement;
-    statusSelect.value = 'open';
-    statusSelect.dispatchEvent(new Event('change'));
+    const refreshBtn = fixture.nativeElement.querySelector(
+      'button[aria-label="Refresh"]',
+    ) as HTMLButtonElement;
+    refreshBtn.click();
+
+    httpMock.expectOne('/api/issues').flush(issuesFixture);
+    httpMock.expectOne('/api/issues/summary').flush({ total: 2, open: 1, closed: 1 });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(2);
+  });
+
+  it('filters by status tab, priority, search and restores list on Clear filters', () => {
+    flushInitialLoad();
+
+    const openTab = getTabButton('Open');
+    openTab.click();
     httpMock.expectOne('/api/issues?status=open').flush([issuesFixture[0]]);
     fixture.detectChanges();
+    expect(openTab.getAttribute('aria-selected')).toBe('true');
 
     const prioritySelect = fixture.nativeElement.querySelector(
       '#issue-priority-filter',
@@ -159,6 +187,7 @@ describe('IssuesPageComponent', () => {
     httpMock.expectOne('/api/issues').flush(issuesFixture);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(2);
+    expect(getTabButton('All').getAttribute('aria-selected')).toBe('true');
   });
 
   it('validates required title in create form and refreshes list after creation', () => {
@@ -222,11 +251,8 @@ describe('IssuesPageComponent', () => {
   it('opens issue details, submits status and priority updates, and preserves filters', () => {
     flushInitialLoad();
 
-    const statusFilter = fixture.nativeElement.querySelector(
-      '#issue-status-filter',
-    ) as HTMLSelectElement;
-    statusFilter.value = 'open';
-    statusFilter.dispatchEvent(new Event('change'));
+    const openTab = getTabButton('Open');
+    openTab.click();
     httpMock.expectOne('/api/issues?status=open').flush([issuesFixture[0]]);
     fixture.detectChanges();
 
@@ -276,6 +302,6 @@ describe('IssuesPageComponent', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.details-panel')).toBeNull();
-    expect(statusFilter.value).toBe('open');
+    expect(openTab.getAttribute('aria-selected')).toBe('true');
   });
 });

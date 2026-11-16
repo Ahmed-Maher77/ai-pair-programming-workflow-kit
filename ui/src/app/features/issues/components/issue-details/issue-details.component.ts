@@ -128,7 +128,7 @@ import {
     .panel-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.25);
+      background: var(--backdrop-panel);
       display: flex;
       justify-content: flex-end;
       z-index: 90;
@@ -138,19 +138,23 @@ import {
       width: 420px;
       max-width: 100%;
       height: 100%;
-      background: var(--bg-surface);
-      border-left: 1px solid var(--border-color);
-      padding: 20px;
+      background: var(--surface);
+      border-left: 1px solid var(--line);
+      border-top-left-radius: var(--radius-lg);
+      border-bottom-left-radius: var(--radius-lg);
+      padding: 24px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 16px;
+      box-shadow: var(--row-shadow);
     }
 
     @media (max-width: 640px) {
       .details-panel {
         width: 100%;
         border-left: none;
+        border-radius: 0;
       }
     }
 
@@ -158,31 +162,34 @@ import {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--line);
       padding-bottom: 12px;
     }
 
     h2 {
       margin: 0;
       font-size: 16px;
-      font-weight: 600;
+      font-weight: 700;
+      color: var(--text);
     }
 
     .issue-title {
       margin: 0 0 4px 0;
       font-size: 18px;
       font-weight: 600;
+      color: var(--text);
     }
 
     .issue-meta {
       margin: 0 0 12px 0;
       font-size: 12px;
-      color: var(--text-secondary);
+      color: var(--muted);
     }
 
     .current-badges {
       display: flex;
-      gap: 8px;
+      align-items: center;
+      gap: 10px;
       margin-bottom: 16px;
     }
 
@@ -190,45 +197,38 @@ import {
       display: inline-block;
       padding: 2px 8px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 500;
       border-radius: var(--radius-sm);
-      border: 1px solid transparent;
     }
 
     .status-open {
-      color: var(--status-open-text);
+      color: var(--status-open-fg);
       background: var(--status-open-bg);
-      border-color: var(--status-open-border);
     }
 
     .status-in_progress {
-      color: var(--status-in-progress-text);
+      color: var(--status-in-progress-fg);
       background: var(--status-in-progress-bg);
-      border-color: var(--status-in-progress-border);
     }
 
     .status-closed {
-      color: var(--status-closed-text);
+      color: var(--status-closed-fg);
       background: var(--status-closed-bg);
-      border-color: var(--status-closed-border);
     }
 
     .priority-low {
-      color: var(--priority-low-text);
-      background: var(--priority-low-bg);
-      border-color: var(--priority-low-border);
+      color: var(--prio-low);
+      background: var(--surface-muted);
     }
 
     .priority-medium {
-      color: var(--priority-medium-text);
-      background: var(--priority-medium-bg);
-      border-color: var(--priority-medium-border);
+      color: var(--prio-medium);
+      background: var(--surface-muted);
     }
 
     .priority-high {
-      color: var(--priority-high-text);
-      background: var(--priority-high-bg);
-      border-color: var(--priority-high-border);
+      color: var(--prio-high);
+      background: var(--surface-muted);
     }
 
     .detail-section {
@@ -238,18 +238,18 @@ import {
     .section-label {
       font-size: 12px;
       font-weight: 600;
-      color: var(--text-secondary);
+      color: var(--muted);
       margin-bottom: 4px;
     }
 
     .issue-description {
       margin: 0;
       white-space: pre-wrap;
-      color: var(--text-primary);
+      color: var(--text);
     }
 
     .empty-desc {
-      color: var(--text-muted);
+      color: var(--muted);
       font-style: italic;
     }
 
@@ -258,36 +258,36 @@ import {
       flex-direction: column;
       gap: 12px;
       padding-top: 14px;
-      border-top: 1px solid var(--border-color);
+      border-top: 1px solid var(--line);
     }
 
     .form-field {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
     }
 
     label {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
-      color: var(--text-secondary);
+      color: var(--text);
     }
 
     select {
-      height: 36px;
-      padding: 0 10px;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      background: var(--bg-surface);
-      color: var(--text-primary);
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      background: var(--surface-muted);
+      color: var(--text);
     }
 
     .api-error {
       padding: 10px 12px;
       background: var(--error-bg);
       border: 1px solid var(--error-border);
-      border-radius: var(--radius-sm);
-      color: var(--error-text);
+      border-radius: var(--radius-md);
+      color: var(--error-fg);
       font-size: 13px;
     }
 
@@ -299,17 +299,18 @@ import {
 
     .btn-primary {
       height: 36px;
-      padding: 0 14px;
-      border: 1px solid var(--accent-primary);
-      border-radius: var(--radius-sm);
-      background: var(--accent-primary);
-      color: #ffffff;
-      font-weight: 600;
+      padding: 0 16px;
+      border: 1px solid var(--brand);
+      border-radius: var(--radius-md);
+      background: var(--brand);
+      color: var(--on-brand);
+      font-weight: 500;
       cursor: pointer;
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: var(--accent-primary-hover);
+      background: var(--brand-hover);
+      border-color: var(--brand-hover);
     }
 
     .btn-primary:disabled {
@@ -320,12 +321,17 @@ import {
     .btn-close {
       height: 32px;
       padding: 0 10px;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      background: var(--bg-surface);
-      color: var(--text-primary);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      color: var(--text-secondary);
       font-weight: 500;
       cursor: pointer;
+    }
+
+    .btn-close:hover {
+      background: var(--surface-muted);
+      color: var(--text);
     }
   `,
 })

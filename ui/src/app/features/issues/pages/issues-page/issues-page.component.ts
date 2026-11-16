@@ -1,5 +1,9 @@
-import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
-import { CreateIssuePayload, UpdateIssuePayload } from '../../../../core/models/issue.model';
+import { Component, ElementRef, OnInit, ViewChild, computed, inject } from '@angular/core';
+import {
+  CreateIssuePayload,
+  IssueStatus,
+  UpdateIssuePayload,
+} from '../../../../core/models/issue.model';
 import { IssueDetailsComponent } from '../../components/issue-details/issue-details.component';
 import { IssueFiltersComponent } from '../../components/issue-filters/issue-filters.component';
 import { IssueFormComponent } from '../../components/issue-form/issue-form.component';
@@ -8,6 +12,12 @@ import {
   IssueTableComponent,
 } from '../../components/issue-table/issue-table.component';
 import { IssuesStore } from '../../services/issues.store';
+
+interface StatusTab {
+  label: string;
+  value: IssueStatus | '';
+  count: number;
+}
 
 @Component({
   selector: 'app-issues-page',
@@ -21,46 +31,111 @@ import { IssuesStore } from '../../services/issues.store';
   template: `
     <main class="page-shell">
       <header class="page-header">
-        <div class="header-titles">
-          <h1 #pageHeading tabindex="-1">Issue Tracker</h1>
-          <p class="subtitle">Project workspace</p>
+        <h1 #pageHeading tabindex="-1">Issues</h1>
+
+        <div class="header-search">
+          <svg
+            class="search-icon"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            id="issue-search"
+            type="search"
+            aria-label="Search issues"
+            placeholder="Search issues..."
+            [value]="store.search()"
+            (input)="onSearchInput($event)"
+          />
         </div>
-        <button
-          type="button"
-          class="btn-primary"
-          (click)="onOpenCreateForm()"
-        >
-          New issue
-        </button>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            class="btn-icon"
+            aria-label="Refresh"
+            title="Refresh issues"
+            (click)="store.loadDashboard()"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <path d="M21 3v6h-6" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="btn-primary"
+            (click)="onOpenCreateForm()"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>New issue</span>
+          </button>
+        </div>
       </header>
 
-      <section class="summary-section" aria-labelledby="summary-label">
-        <span id="summary-label" class="summary-caption">
-          All issues (full dataset)
+      <div class="tabs-bar">
+        <span id="tabs-summary-note" class="sr-only">
+          Counts cover all issues
         </span>
-        <div class="summary-row">
-          <div class="summary-item">
-            <span class="summary-metric-label">Total issues</span>
-            <span class="summary-metric-value">{{ store.summary().total }}</span>
-          </div>
-          <div class="summary-item">
-            <span class="summary-metric-label">Open</span>
-            <span class="summary-metric-value">{{ store.summary().open }}</span>
-          </div>
-          <div class="summary-item">
-            <span class="summary-metric-label">Closed</span>
-            <span class="summary-metric-value">{{ store.summary().closed }}</span>
-          </div>
+        <div
+          class="tabs-list"
+          role="tablist"
+          aria-label="Filter issues by status"
+          aria-describedby="tabs-summary-note"
+          title="Counts cover all issues"
+        >
+          @for (tab of statusTabs(); track tab.value) {
+            <button
+              type="button"
+              role="tab"
+              class="tab-btn"
+              [class.tab-active]="store.status() === tab.value"
+              [attr.aria-selected]="store.status() === tab.value"
+              (click)="store.setStatus(tab.value)"
+            >
+              <span class="tab-label">{{ tab.label }}</span>
+              <span class="tab-chip">{{ tab.count }}</span>
+            </button>
+          }
         </div>
-      </section>
+      </div>
 
       <app-issue-filters
-        [search]="store.search()"
-        [status]="store.status()"
         [priority]="store.priority()"
         [hasActiveFilters]="store.hasActiveFilters()"
-        (searchChange)="store.setSearch($event)"
-        (statusChange)="store.setStatus($event)"
+        [visibleCount]="store.issues().length"
         (priorityChange)="store.setPriority($event)"
         (clearFilters)="store.clearFilters()"
       />
@@ -73,11 +148,11 @@ import { IssuesStore } from '../../services/issues.store';
           </button>
         </div>
       } @else if (store.loading()) {
-        <div class="state-card" role="status">
+        <div class="state-empty" role="status">
           Loading issues...
         </div>
       } @else if (store.issues().length === 0) {
-        <div class="state-card">
+        <div class="state-empty">
           @if (!store.hasActiveFilters() && store.summary().total === 0) {
             <p class="empty-title">No issues exist yet.</p>
             <p class="empty-body">
@@ -99,6 +174,7 @@ import { IssuesStore } from '../../services/issues.store';
         <app-issue-table
           [issues]="store.issues()"
           [highlightedId]="store.highlightedIssueId()"
+          [selectedId]="store.selectedIssue()?.id ?? null"
           (selectIssue)="onSelectIssue($event)"
         />
       }
@@ -126,12 +202,13 @@ import { IssuesStore } from '../../services/issues.store';
   `,
   styles: `
     .page-shell {
-      max-width: 1040px;
+      max-width: 1200px;
       margin: 0 auto;
-      padding: 24px 16px 40px;
+      padding: 24px 32px 48px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 20px;
+      min-width: 0;
     }
 
     .page-header {
@@ -139,96 +216,175 @@ import { IssuesStore } from '../../services/issues.store';
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 16px;
     }
 
     h1 {
       margin: 0;
-      font-size: 22px;
+      font-size: 36px;
       font-weight: 700;
-      color: var(--text-primary);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--text);
     }
 
-    .subtitle {
-      margin: 2px 0 0;
-      font-size: 13px;
+    .header-search {
+      position: relative;
+      flex: 1 1 280px;
+      max-width: 380px;
+      margin: 0 auto;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .header-search input {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px 0 36px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .header-search input::placeholder {
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-icon {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      background: transparent;
       color: var(--text-secondary);
-    }
-
-    .btn-primary {
-      height: 36px;
-      padding: 0 14px;
-      border: 1px solid var(--accent-primary);
-      border-radius: var(--radius-sm);
-      background: var(--accent-primary);
-      color: #ffffff;
-      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
     }
 
-    .btn-primary:hover {
-      background: var(--accent-primary-hover);
+    .btn-icon:hover {
+      background: var(--surface-muted);
+      color: var(--text);
     }
 
-    .summary-section {
-      display: flex;
-      flex-direction: column;
+    .btn-primary {
+      height: 38px;
+      padding: 0 16px;
+      border: 1px solid var(--brand);
+      border-radius: var(--radius-md);
+      background: var(--brand);
+      color: var(--on-brand);
+      font-size: 14px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
       gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
-    .summary-caption {
+    .btn-primary:hover {
+      background: var(--brand-hover);
+      border-color: var(--brand-hover);
+    }
+
+    .tabs-bar {
+      border-bottom: 1px solid var(--line);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tabs-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tabs-list {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      min-width: max-content;
+    }
+
+    .tab-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 2px 12px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.tab-active {
+      color: var(--brand);
+      border-bottom-color: var(--brand);
+    }
+
+    .tab-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 7px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-pill);
+      color: var(--muted);
       font-size: 12px;
-      color: var(--text-secondary);
-      font-weight: 500;
+      font-weight: 600;
+      line-height: 1;
     }
 
-    .summary-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
+    .tab-btn.tab-active .tab-chip {
+      background: var(--brand);
+      color: var(--on-brand);
     }
 
-    .summary-item {
-      flex: 1 1 140px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 12px 16px;
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-    }
-
-    .summary-metric-label {
-      font-size: 13px;
-      color: var(--text-secondary);
-      font-weight: 500;
-    }
-
-    .summary-metric-value {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .state-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 32px 16px;
+    .state-empty {
+      padding: 48px 16px;
       text-align: center;
-      color: var(--text-secondary);
+      color: var(--muted);
     }
 
     .empty-title {
       margin: 0 0 4px;
+      font-size: 15px;
       font-weight: 600;
-      color: var(--text-primary);
+      color: var(--text-secondary);
     }
 
     .empty-body {
       margin: 0;
       font-size: 13px;
+      color: var(--muted);
     }
 
     .error-banner {
@@ -241,7 +397,7 @@ import { IssuesStore } from '../../services/issues.store';
       background: var(--error-bg);
       border: 1px solid var(--error-border);
       border-radius: var(--radius-md);
-      color: var(--error-text);
+      color: var(--error-fg);
     }
 
     .btn-retry {
@@ -249,10 +405,37 @@ import { IssuesStore } from '../../services/issues.store';
       padding: 0 12px;
       border: 1px solid var(--error-border);
       border-radius: var(--radius-sm);
-      background: var(--bg-surface);
-      color: var(--error-text);
+      background: var(--surface);
+      color: var(--error-fg);
       font-weight: 600;
       cursor: pointer;
+    }
+
+    @media (max-width: 899px) {
+      .page-shell {
+        padding: 20px 20px 40px;
+      }
+
+      .header-search {
+        order: 3;
+        flex: 1 0 100%;
+        max-width: none;
+        margin: 0;
+      }
+    }
+
+    @media (max-width: 639px) {
+      .page-shell {
+        padding: 16px 16px 32px;
+      }
+
+      h1 {
+        font-size: 28px;
+      }
+
+      .tab-btn {
+        font-size: 16px;
+      }
     }
   `,
 })
@@ -261,8 +444,24 @@ export class IssuesPageComponent implements OnInit {
   private lastDetailsTrigger: HTMLElement | null = null;
   @ViewChild('pageHeading') private pageHeading?: ElementRef<HTMLHeadingElement>;
 
+  readonly statusTabs = computed<StatusTab[]>(() => {
+    const s = this.store.summary();
+    const inProgress = Math.max(0, s.total - s.open - s.closed);
+    return [
+      { label: 'All', value: '', count: s.total },
+      { label: 'Open', value: 'open', count: s.open },
+      { label: 'In progress', value: 'in_progress', count: inProgress },
+      { label: 'Closed', value: 'closed', count: s.closed },
+    ];
+  });
+
   ngOnInit(): void {
     this.store.loadDashboard();
+  }
+
+  onSearchInput(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    this.store.setSearch(target.value);
   }
 
   isSearchOnly(): boolean {

@@ -2,3 +2,6 @@ node_modules/
 dist/
 data/*.db
 .env
+
+# Local, per-developer Claude Code settings (MCP approvals)
+.claude/settings.local.json

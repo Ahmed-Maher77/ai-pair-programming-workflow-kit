@@ -1,1 +1,42 @@
-<router-outlet />
+<div class="app-shell">
+  <aside class="left-rail" aria-label="Workspace navigation">
+    <div class="brand-mark" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <path
+          d="M5 19V9.5C5 6.462 7.462 4 10.5 4H13.5C16.538 4 19 6.462 19 9.5V19H14.5V13.5C14.5 12.119 13.381 11 12 11C10.619 11 9.5 12.119 9.5 13.5V19H5Z"
+          fill="currentColor"
+        />
+      </svg>
+    </div>
+
+    <nav class="rail-nav" aria-label="Primary">
+      <a
+        routerLink="/issues"
+        class="rail-item"
+        aria-label="Issues"
+        aria-current="page"
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8Z"
+          />
+          <path d="M9 12h6" />
+        </svg>
+      </a>
+    </nav>
+  </aside>
+
+  <div class="app-content">
+    <router-outlet />
+  </div>
+</div>
