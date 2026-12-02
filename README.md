@@ -103,7 +103,7 @@ npm run workflow:gate -- issue-filtering
 npm run workflow:tool-guard -- github_delete_repo
 ```
 
-See [`docs/architecture.md`](./docs/architecture.md), [`docs/failure-scenarios.md`](./docs/failure-scenarios.md), [`docs/mcp-setup.md`](./docs/mcp-setup.md), [`docs/demo-script.md`](./docs/demo-script.md), and [`docs/tool-catalog.md`](./docs/tool-catalog.md) for full details.
+See [`docs/architecture.md`](./docs/architecture.md), [`docs/failure-scenarios.md`](./docs/failure-scenarios.md), [`docs/mcp-setup.md`](./docs/mcp-setup.md), [`docs/demo-script.md`](./docs/demo-script.md), [`docs/hallucination-checklist.md`](./docs/hallucination-checklist.md), [`docs/hallucination-retrospective.md`](./docs/hallucination-retrospective.md), and [`docs/tool-catalog.md`](./docs/tool-catalog.md) for full details.
 
 ## Deliverables Checklist (Spec §18)
 
@@ -120,6 +120,7 @@ See [`docs/architecture.md`](./docs/architecture.md), [`docs/failure-scenarios.m
 - [x] Failure-handling documentation & captured evidence (`docs/failure-scenarios.md`, `docs/evidence/01..06`)
 - [x] Fail-closed review-gate behavior and evidence (`scripts/workflow/gate.ts`, `docs/evidence/01-gate-blocked-failing-test.txt`, `docs/evidence/03-gate-passed.txt`)
 - [x] README with setup, execution instructions, and checklist
+- [x] Hallucination checklist for AI-generated changes and an incident retrospective (`docs/hallucination-checklist.md`, `docs/hallucination-retrospective.md`)
 - [x] Tool catalog with contracts, guardrails and a tool design checklist (`docs/tool-catalog.md`)
 - [x] Demo script and captured logs (`docs/demo-script.md`, `docs/evidence/`)
 - [x] Live end-to-end Claude Code run of `/implement-feature` (`priority-sorting`): planner → developer → reviewer → gate, with raw transcripts (`docs/evidence/live-run/`)
