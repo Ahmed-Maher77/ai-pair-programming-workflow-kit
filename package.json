@@ -17,7 +17,9 @@
     "workflow:validate": "tsx scripts/workflow/validate-handoff.ts",
     "workflow:checkpoint": "tsx scripts/workflow/checkpoint.ts",
     "workflow:gate": "tsx scripts/workflow/gate.ts",
-    "workflow:tool-guard": "tsx scripts/workflow/tool-guard.ts"
+    "workflow:tool-guard": "tsx scripts/workflow/tool-guard.ts",
+    "hooks:install": "tsx scripts/adlc/install-hooks.ts",
+    "adlc:provenance": "tsx scripts/adlc/provenance.ts"
   },
   "dependencies": {
     "express": "^4.21.2"
