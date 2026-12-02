@@ -1,6 +1,6 @@
 # PR Governance, Security & Pre-Review Report
 
-- **Generated:** 2026-12-02T14:44:46.241Z
+- **Generated:** 2026-12-02T18:48:52.444Z
 - **Range:** `master...HEAD`
 - **Overall Verdict:** **PASSED**
 
@@ -11,9 +11,9 @@
 | Reviewer Handoff Schemas & Tool Allowlist | PASS | All 9 handoff artifact(s) and agent tool allowlists valid. |
 | Diff Test-Integrity Guard | PASS | No .skip/.only/xtest weakening detected in master...HEAD. |
 | npm Dependency Audit | WARN | Production dependencies pass (--omit=dev: 0 high/critical). DevDependencies report 0 high, 2 critical. |
-| Secret Scan | PASS | Scanned 149 file(s); 0 secrets found. |
+| Secret Scan | PASS | Scanned 151 file(s); 0 secrets found. |
 | Deterministic Static Analysis | PASS | Scanned 26 TypeScript file(s); errors=0, warnings=0. |
-| ADLC Architecture & Human-Review Gate | PASS | Checked 5 commit(s) (5 AI-assisted); human review & test rules satisfied. |
+| ADLC Architecture & Human-Review Gate | PASS | Checked 7 commit(s) (7 AI-assisted); human review & test rules satisfied. |
 
 ## Details
 
@@ -22,15 +22,15 @@ tsc --noEmit exited 0.
 
 ### Automated Test Suite (PASS)
 npm test exited 0.
-- [1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mD:/AI - CDP/repos/ai-pair-programming-workflow-kit/ui[39m
-- 
-- 
-- [2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
 - [2m      Tests [22m [1m[32m14 passed[39m[22m[90m (14)[39m
-- [2m   Start at [22m 16:44:33
-- [2m   Duration [22m 3.91s[2m (transform 1.40s, setup 2.60s, import 1.38s, tests 1.17s, environment 6.18s)[22m
+- [2m   Start at [22m 20:48:18
+- [2m   Duration [22m 9.29s[2m (transform 2.93s, setup 7.66s, import 3.34s, tests 3.35s, environment 13.56s)[22m
 - 
 - 
+- (node:34348) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+- (Use `node --trace-warnings ...` to show where the warning was created)
+- (node:36952) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+- (Use `node --trace-warnings ...` to show where the warning was created)
 - warning: in the working copy of 'src/issues/routes.ts', LF will be replaced by CRLF the next time Git touches it
 - warning: in the working copy of 'src/issues/routes.ts', LF will be replaced by CRLF the next time Git touches it
 - warning: in the working copy of 'src/issues/routes.ts', LF will be replaced by CRLF the next time Git touches it
@@ -51,11 +51,11 @@ Production dependencies pass (--omit=dev: 0 high/critical). DevDependencies repo
 - All dependencies (including devDependencies): high=0, critical=2, moderate=1, total=3
 
 ### Secret Scan (PASS)
-Scanned 149 file(s); 0 secrets found.
+Scanned 151 file(s); 0 secrets found.
 
 ### Deterministic Static Analysis (PASS)
 Scanned 26 TypeScript file(s); errors=0, warnings=0.
 
 ### ADLC Architecture & Human-Review Gate (PASS)
-Checked 5 commit(s) (5 AI-assisted); human review & test rules satisfied.
+Checked 7 commit(s) (7 AI-assisted); human review & test rules satisfied.
 

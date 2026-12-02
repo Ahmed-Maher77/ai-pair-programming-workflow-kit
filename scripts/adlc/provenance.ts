@@ -442,7 +442,7 @@ export function validateCommitRange(
   head: string,
   rootDir = process.cwd(),
 ): RangeValidationResult {
-  const shasOutput = runGit(['rev-list', `${base}..${head}`], rootDir);
+  const shasOutput = runGit(['rev-list', '--no-merges', `${base}..${head}`], rootDir);
   const shas = shasOutput
     .split(/\r?\n/)
     .map((s) => s.trim())

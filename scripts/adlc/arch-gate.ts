@@ -61,7 +61,12 @@ function loadCommitsFromGit(
   head: string,
   rootDir: string,
 ): ArchGateCommitInput[] {
-  const shasOutput = runGit(['rev-list', '--reverse', `${base}..${head}`], rootDir);
+  // Merge commits (e.g. GitHub's synthetic pull_request merge commit) carry no authored
+  // ADLC trailers; only the real commits in the range are validated.
+  const shasOutput = runGit(
+    ['rev-list', '--reverse', '--no-merges', `${base}..${head}`],
+    rootDir,
+  );
   const shas = shasOutput
     .split(/\r?\n/)
     .map((s) => s.trim())
@@ -88,10 +93,28 @@ function loadCommitsFromGit(
   });
 }
 
+const TESTS_NOT_NEEDED_TRAILER = 'tests-not-needed';
+const MIN_TESTS_NOT_NEEDED_REASON_LENGTH = 10;
+const PLACEHOLDER_REASON = /^(?:tbd|todo|n\/?a|none|unknown|pending|placeholder|<[^>]*>)$/i;
+
+/**
+ * Returns the documented `Tests-Not-Needed: <reason>` exception for a commit, or null when the
+ * trailer is absent or its reason is empty / a placeholder.
+ */
+function getTestsNotNeededReason(trailers: Record<string, string[]>): string | null {
+  const values = trailers[TESTS_NOT_NEEDED_TRAILER];
+  const reason = values?.[values.length - 1]?.trim() ?? '';
+  if (reason.length < MIN_TESTS_NOT_NEEDED_REASON_LENGTH || PLACEHOLDER_REASON.test(reason)) {
+    return null;
+  }
+  return reason;
+}
+
 /**
  * Evaluates the ADLC Architecture Gate across a change set:
  * - Fails if an AI-assisted change lacks a valid `Human-Reviewed-By` trailer or marker.
- * - Fails if an AI-assisted production code change has no accompanying test files.
+ * - Fails if an AI-assisted commit changes production code without changing a test file in the
+ *   same commit, unless it carries a `Tests-Not-Needed: <reason>` trailer.
  * - Fails if any commit lacks a valid `ADLC-Checklist` trailer or includes AI Co-authored-by attribution.
  */
 export function evaluateArchGate(options: ArchGateOptions = {}): ArchGateResult {
@@ -103,7 +126,6 @@ export function evaluateArchGate(options: ArchGateOptions = {}): ArchGateResult 
   const errors: string[] = [];
   const warnings: string[] = [];
   const allChangedFiles = new Set<string>();
-  const aiAssistedProdFiles = new Set<string>();
   let aiAssistedCommits = 0;
 
   if (commits.length === 0) {
@@ -154,13 +176,24 @@ export function evaluateArchGate(options: ArchGateOptions = {}): ArchGateResult 
           }
         }
       }
-
-      if (commitAiAssisted && isProductionCodeFile(normalized)) {
-        aiAssistedProdFiles.add(normalized);
-      }
     }
 
     if (commitAiAssisted) {
+      const commitProdFiles = commit.filesChanged.filter(isProductionCodeFile);
+      const commitHasTests = commit.filesChanged.some(isTestFile);
+      if (commitProdFiles.length > 0 && !commitHasTests) {
+        const reason = getTestsNotNeededReason(validation.trailers);
+        if (reason === null) {
+          errors.push(
+            `Commit ${shortSha} (${commit.subject}) is AI-assisted and changes ${commitProdFiles.length} production file(s) (${commitProdFiles.join(', ')}) without changing a test file in the same commit; add tests or a "Tests-Not-Needed: <reason>" trailer.`,
+          );
+        } else {
+          warnings.push(
+            `Commit ${shortSha} (${commit.subject}): tests waived via Tests-Not-Needed: ${reason}`,
+          );
+        }
+      }
+
       aiAssistedCommits += 1;
       if (!validation.humanReviewedBy) {
         errors.push(
@@ -172,12 +205,6 @@ export function evaluateArchGate(options: ArchGateOptions = {}): ArchGateResult 
 
   const productionFilesChanged = Array.from(allChangedFiles).filter(isProductionCodeFile).sort();
   const testFilesChanged = Array.from(allChangedFiles).filter(isTestFile).sort();
-
-  if (aiAssistedProdFiles.size > 0 && testFilesChanged.length === 0) {
-    errors.push(
-      `AI-assisted change modified ${aiAssistedProdFiles.size} production file(s) (${Array.from(aiAssistedProdFiles).join(', ')}) without any accompanying test files in tests/ or *.test.ts / *.spec.ts.`,
-    );
-  }
 
   return {
     passed: errors.length === 0,

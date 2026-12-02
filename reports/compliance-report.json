@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-02T14:45:48.777Z",
+  "generatedAt": "2026-12-02T18:46:44.809Z",
   "passed": true,
   "summary": {
     "totalRules": 6,
-    "passedRules": 3,
-    "warnedRules": 3,
+    "passedRules": 4,
+    "warnedRules": 2,
     "failedRules": 0,
-    "totalFilesChecked": 37,
+    "totalFilesChecked": 38,
     "errorCount": 0,
-    "warningCount": 3
+    "warningCount": 2
   },
   "rules": [
     {
@@ -76,27 +76,18 @@
       "status": "pass",
       "errorCount": 0,
       "warningCount": 0,
-      "filesChecked": 37,
+      "filesChecked": 38,
       "violations": []
     },
     {
       "ruleId": "ARCH-006",
       "name": "parameterised-sql",
       "title": "Parameterised SQL Queries Only",
-      "status": "warn",
+      "status": "pass",
       "errorCount": 0,
-      "warningCount": 1,
+      "warningCount": 0,
       "filesChecked": 26,
-      "violations": [
-        {
-          "ruleId": "ARCH-006",
-          "ruleName": "parameterised-sql",
-          "severity": "warning",
-          "file": "src/issues/repository.ts",
-          "line": 93,
-          "message": "Template fragment interpolation (whereClause, orderBy) inside .prepare(); keep clauses strictly allowlisted or split into static prepared statements."
-        }
-      ]
+      "violations": []
     }
   ],
   "violations": [
@@ -115,14 +106,6 @@
       "file": "src/issues/repository.ts",
       "line": 137,
       "message": "Repository update() performs read-modify-write merge (this.findById + object spread) rather than pure SQL persistence."
-    },
-    {
-      "ruleId": "ARCH-006",
-      "ruleName": "parameterised-sql",
-      "severity": "warning",
-      "file": "src/issues/repository.ts",
-      "line": 93,
-      "message": "Template fragment interpolation (whereClause, orderBy) inside .prepare(); keep clauses strictly allowlisted or split into static prepared statements."
     }
   ]
 }

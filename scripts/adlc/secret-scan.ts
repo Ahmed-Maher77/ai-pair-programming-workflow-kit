@@ -22,6 +22,16 @@ interface SecretPattern {
   severity: 'critical' | 'high';
   regex: RegExp;
   description: string;
+  /** Returns true when the match (capture group 1, else the full match) is a benign placeholder. */
+  isFalsePositive?: (value: string) => boolean;
+}
+
+/** Values that are clearly templates, env lookups or documentation placeholders. */
+const PLACEHOLDER_VALUE = /^[<{%$]|\$\{|process\.env|^\.{3}|your[-_ ]|example|changeme|placeholder|x{4,}|\*{3,}/i;
+
+/** Generic literals must look like a real secret: contain a digit or a secret-style symbol. */
+function isLowEntropyLiteral(value: string): boolean {
+  return PLACEHOLDER_VALUE.test(value) || !/[0-9!@#$%^&*+/=]/.test(value);
 }
 
 const SECRET_PATTERNS: SecretPattern[] = [
@@ -64,8 +74,36 @@ const SECRET_PATTERNS: SecretPattern[] = [
   {
     ruleId: 'SEC-007',
     severity: 'high',
-    regex: /\b(?:api[_-]?key|secret[_-]?key|access[_-]?token|auth[_-]?token|password)\s*[:=]\s*['"][A-Za-z0-9+/=_-]{16,}['"]/i,
+    // Name may carry any prefix/suffix (OPENAI_API_KEY, dbPassword, stripeSecretKey, clientSecret).
+    regex:
+      /(?:api[_-]?key|secret(?:[_-]?key)?|client[_-]?secret|access[_-]?token|auth[_-]?token|private[_-]?key|token|passw(?:or)?d|pwd)[A-Za-z0-9_-]*['"]?\s*[:=]\s*['"`]([^'"`\s]{8,})['"`]/i,
     description: 'Hardcoded secret or credential literal detected.',
+    isFalsePositive: isLowEntropyLiteral,
+  },
+  {
+    ruleId: 'SEC-008',
+    severity: 'critical',
+    regex: /\bsk-(?!ant-)(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{20,}/,
+    description: 'OpenAI API key pattern detected.',
+  },
+  {
+    ruleId: 'SEC-009',
+    severity: 'critical',
+    regex: /\b(?:sk|rk)_live_[0-9A-Za-z]{16,}/,
+    description: 'Stripe live secret or restricted key pattern detected.',
+  },
+  {
+    ruleId: 'SEC-010',
+    severity: 'critical',
+    regex: /aws[_-]?secret[_-]?access[_-]?key['"]?\s*[:=]\s*['"]?[A-Za-z0-9/+=]{40}(?![A-Za-z0-9/+=])/i,
+    description: 'AWS secret access key detected.',
+  },
+  {
+    ruleId: 'SEC-011',
+    severity: 'critical',
+    regex:
+      /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}|\bBearer\s+(?=[A-Za-z0-9._~+/-]*[0-9.])[A-Za-z0-9._~+/-]{20,}/,
+    description: 'JWT or Bearer authorization token detected.',
   },
 ];
 
@@ -125,7 +163,8 @@ export function scanContentForSecrets(filePath: string, content: string): Secret
       return;
     }
     for (const pattern of SECRET_PATTERNS) {
-      if (pattern.regex.test(line)) {
+      const match = pattern.regex.exec(line);
+      if (match && !pattern.isFalsePositive?.(match[1] ?? match[0])) {
         findings.push({
           ruleId: pattern.ruleId,
           severity: pattern.severity,

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T14:44:11.953Z",
+  "generatedAt": "2026-12-02T18:47:17.216Z",
   "branch": "master",
   "requestedLimit": 10,
   "commitsAnalyzed": 9,
@@ -12,9 +12,9 @@
       "subject": "Add AI pair programming workflow kit POC",
       "filesEvaluated": 21,
       "errors": 0,
-      "warnings": 3,
-      "totalViolations": 3,
-      "newViolations": 3,
+      "warnings": 2,
+      "totalViolations": 2,
+      "newViolations": 2,
       "resolvedViolations": 0
     },
     {
@@ -25,10 +25,10 @@
       "subject": "Add priority sorting via live workflow run and tighten review gate",
       "filesEvaluated": 21,
       "errors": 0,
-      "warnings": 3,
-      "totalViolations": 3,
-      "newViolations": 1,
-      "resolvedViolations": 1
+      "warnings": 2,
+      "totalViolations": 2,
+      "newViolations": 0,
+      "resolvedViolations": 0
     },
     {
       "commit": "ad43910939d4cf327e438740ac29cc3aac8010cb",
@@ -38,8 +38,8 @@
       "subject": "Add Angular Issue Tracker UI with search and summary endpoints",
       "filesEvaluated": 21,
       "errors": 0,
-      "warnings": 3,
-      "totalViolations": 3,
+      "warnings": 2,
+      "totalViolations": 2,
       "newViolations": 0,
       "resolvedViolations": 0
     },
@@ -51,8 +51,8 @@
       "subject": "Restyle Issue Tracker UI to match the target design",
       "filesEvaluated": 21,
       "errors": 0,
-      "warnings": 3,
-      "totalViolations": 3,
+      "warnings": 2,
+      "totalViolations": 2,
       "newViolations": 0,
       "resolvedViolations": 0
     },
@@ -64,8 +64,8 @@
       "subject": "Record live MCP verification",
       "filesEvaluated": 21,
       "errors": 0,
-      "warnings": 3,
-      "totalViolations": 3,
+      "warnings": 2,
+      "totalViolations": 2,
       "newViolations": 0,
       "resolvedViolations": 0
     },
@@ -77,8 +77,8 @@
       "subject": "Add hallucination checklist and placeholder-hallucination retrospective",
       "filesEvaluated": 21,
       "errors": 0,
-      "warnings": 3,
-      "totalViolations": 3,
+      "warnings": 2,
+      "totalViolations": 2,
       "newViolations": 0,
       "resolvedViolations": 0
     },
@@ -90,8 +90,8 @@
       "subject": "Add tool catalog with contracts, guardrails and design checklist",
       "filesEvaluated": 21,
       "errors": 0,
-      "warnings": 3,
-      "totalViolations": 3,
+      "warnings": 2,
+      "totalViolations": 2,
       "newViolations": 0,
       "resolvedViolations": 0
     },
@@ -103,8 +103,8 @@
       "subject": "Merge hallucination docs into tool catalog branch",
       "filesEvaluated": 21,
       "errors": 0,
-      "warnings": 3,
-      "totalViolations": 3,
+      "warnings": 2,
+      "totalViolations": 2,
       "newViolations": 0,
       "resolvedViolations": 0
     },
@@ -116,8 +116,8 @@
       "subject": "Add UI screenshots to README",
       "filesEvaluated": 21,
       "errors": 0,
-      "warnings": 3,
-      "totalViolations": 3,
+      "warnings": 2,
+      "totalViolations": 2,
       "newViolations": 0,
       "resolvedViolations": 0
     }
@@ -154,40 +154,8 @@
       "lastSeenCommit": "5d3476af785be33c96d326c42cd69a52e72b2e19",
       "lastSeenShort": "5d3476a",
       "stillPresent": true
-    },
-    {
-      "fingerprint": "ARCH-006::src/issues/repository.ts::Template fragment interpolation (whereClause) inside .prepare(); keep clauses strictly allowlisted or split into static prepared statements.",
-      "ruleId": "ARCH-006",
-      "ruleName": "parameterised-sql",
-      "severity": "warning",
-      "file": "src/issues/repository.ts",
-      "line": 69,
-      "message": "Template fragment interpolation (whereClause) inside .prepare(); keep clauses strictly allowlisted or split into static prepared statements.",
-      "firstSeenCommit": "b1a10b699cc89683d893903c509bef2d9fefbf90",
-      "firstSeenShort": "b1a10b6",
-      "firstSeenDate": "2026-11-16T12:02:06+02:00",
-      "firstSeenSubject": "Add AI pair programming workflow kit POC",
-      "lastSeenCommit": "b1a10b699cc89683d893903c509bef2d9fefbf90",
-      "lastSeenShort": "b1a10b6",
-      "stillPresent": false
-    },
-    {
-      "fingerprint": "ARCH-006::src/issues/repository.ts::Template fragment interpolation (whereClause, orderBy) inside .prepare(); keep clauses strictly allowlisted or split into static prepared statements.",
-      "ruleId": "ARCH-006",
-      "ruleName": "parameterised-sql",
-      "severity": "warning",
-      "file": "src/issues/repository.ts",
-      "line": 93,
-      "message": "Template fragment interpolation (whereClause, orderBy) inside .prepare(); keep clauses strictly allowlisted or split into static prepared statements.",
-      "firstSeenCommit": "92bab3445766de0c96a13e8f09d9fb29ce4461ec",
-      "firstSeenShort": "92bab34",
-      "firstSeenDate": "2026-11-16T12:12:57+02:00",
-      "firstSeenSubject": "Add priority sorting via live workflow run and tighten review gate",
-      "lastSeenCommit": "5d3476af785be33c96d326c42cd69a52e72b2e19",
-      "lastSeenShort": "5d3476a",
-      "stillPresent": true
     }
   ],
-  "activeViolationCount": 3,
-  "resolvedViolationCount": 1
+  "activeViolationCount": 2,
+  "resolvedViolationCount": 0
 }

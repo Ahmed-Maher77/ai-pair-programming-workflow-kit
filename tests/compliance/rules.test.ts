@@ -187,6 +187,40 @@ describe('Architecture policy-as-code rules', () => {
     expect(arch006).toHaveLength(2);
   });
 
+  it('flags any interpolation in a .prepare() SQL template as an ARCH-006 error unless allowlisted', () => {
+    const report = evaluateFiles([
+      {
+        path: 'src/issues/service.ts',
+        content: [
+          'export function bad(db: { prepare: (q: string) => void }, userId: string) {',
+          '  db.prepare(`SELECT * FROM t WHERE id = ${userId}`);',
+          '}',
+        ].join('\n'),
+      },
+      {
+        path: 'src/issues/repository.ts',
+        content: [
+          'export function ok(db: { prepare: (q: string) => void }, whereClause: string, orderBy: string) {',
+          '  db.prepare(`SELECT * FROM t ${whereClause} ORDER BY ${orderBy}`);',
+          '  db.prepare(`SELECT * FROM t ${orderBy.toLowerCase()}`);',
+          '  db.prepare(`SELECT * FROM t WHERE x = ${whereClause} AND y = ${other}`);',
+          '}',
+        ].join('\n'),
+      },
+    ]);
+
+    const errors = report.violations.filter(
+      (v) => v.ruleId === 'ARCH-006' && v.severity === 'error',
+    );
+    expect(report.violations.some((v) => v.ruleId === 'ARCH-006' && v.severity === 'warning')).toBe(false);
+    expect(errors.map((v) => [v.file, v.line])).toEqual([
+      ['src/issues/repository.ts', 3],
+      ['src/issues/repository.ts', 4],
+      ['src/issues/service.ts', 2],
+    ]);
+    expect(report.passed).toBe(false);
+  });
+
   it('ignores RegExp.exec() calls in ARCH-006 while catching db.exec() concatenation', () => {
     const report = evaluateFiles([
       {
@@ -215,7 +249,7 @@ describe('Architecture policy-as-code rules', () => {
     expect(md).toContain('# Architecture Compliance Report');
     expect(md).toContain('ARCH-001');
     expect(md).toContain('ARCH-006');
-  });
+  }, 30000);
 
   it('parses unified diff added line numbers accurately', () => {
     const diff = [

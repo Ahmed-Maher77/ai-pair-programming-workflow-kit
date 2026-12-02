@@ -37,16 +37,16 @@
     <header>
       <div>
         <h1>Architecture &amp; ADLC Compliance Dashboard</h1>
-        <div class="muted">Generated 2026-12-02T14:45:48.777Z</div>
+        <div class="muted">Generated 2026-12-02T18:46:44.809Z</div>
       </div>
       <span class="badge badge-pass">COMPLIANT (0 ERRORS)</span>
     </header>
 
     <section class="kpis">
-      <div class="kpi"><div class="label">Files Checked</div><div class="value">37</div></div>
-      <div class="kpi"><div class="label">Rules Passing</div><div class="value">3 / 6</div></div>
+      <div class="kpi"><div class="label">Files Checked</div><div class="value">38</div></div>
+      <div class="kpi"><div class="label">Rules Passing</div><div class="value">4 / 6</div></div>
       <div class="kpi"><div class="label">Errors</div><div class="value">0</div></div>
-      <div class="kpi"><div class="label">Warnings</div><div class="value">3</div></div>
+      <div class="kpi"><div class="label">Warnings</div><div class="value">2</div></div>
       <div class="kpi"><div class="label">Drift Commits</div><div class="value">9</div></div>
     </section>
 
@@ -90,17 +90,17 @@
         <td><code>ARCH-005</code></td>
         <td><strong>NodeNext .js Relative Import Extensions</strong><div class="muted">js-import-extensions</div></td>
         <td><span class="badge badge-pass">PASS</span></td>
-        <td class="num">37</td>
+        <td class="num">38</td>
         <td class="num">0</td>
         <td class="num">0</td>
       </tr>
 <tr>
         <td><code>ARCH-006</code></td>
         <td><strong>Parameterised SQL Queries Only</strong><div class="muted">parameterised-sql</div></td>
-        <td><span class="badge badge-warn">WARN</span></td>
+        <td><span class="badge badge-pass">PASS</span></td>
         <td class="num">26</td>
         <td class="num">0</td>
-        <td class="num">1</td>
+        <td class="num">0</td>
       </tr></tbody>
       </table>
     </section>
@@ -122,25 +122,19 @@
                   <td><code>src/issues/repository.ts:137</code></td>
                   <td>Repository update() performs read-modify-write merge (this.findById + object spread) rather than pure SQL persistence.</td>
                 </tr>
-<tr>
-                  <td><code>ARCH-006</code></td>
-                  <td><span class="badge badge-warn">WARNING</span></td>
-                  <td><code>src/issues/repository.ts:93</code></td>
-                  <td>Template fragment interpolation (whereClause, orderBy) inside .prepare(); keep clauses strictly allowlisted or split into static prepared statements.</td>
-                </tr>
           </tbody>
         </table>
     </section>
 
     <section class="card">
         <h2>Architecture Drift Detection (<code>master</code>, last 9 commit(s))</h2>
-        <p class="muted">Active in HEAD: <strong>3</strong> | Resolved in window: <strong>1</strong> | Legend: <span class="swatch-warn"></span> Warnings <span class="swatch-err"></span> Errors</p>
+        <p class="muted">Active in HEAD: <strong>2</strong> | Resolved in window: <strong>0</strong> | Legend: <span class="swatch-warn"></span> Warnings <span class="swatch-err"></span> Errors</p>
         <svg viewBox="0 0 720 220" width="100%" height="220" role="img" aria-label="Architecture violations per commit">
     <line x1="44" y1="178" x2="696" y2="178" stroke="#cbd5e1" stroke-width="1.5" />
     <line x1="44" y1="24" x2="44" y2="178" stroke="#cbd5e1" stroke-width="1.5" />
-    <text x="36" y="28" text-anchor="end" font-size="11" fill="#64748b">3</text>
+    <text x="36" y="28" text-anchor="end" font-size="11" fill="#64748b">2</text>
     <text x="36" y="178" text-anchor="end" font-size="11" fill="#64748b">0</text>
-    <g><rect x="59.9" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>b1a10b6: 3 warning(s)</title></rect><rect x="59.9" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>b1a10b6: 0 error(s)</title></rect><text x="80.2" y="194.0" text-anchor="middle" font-size="11" fill="#475569">b1a10b6</text><text x="80.2" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">3</text></g><g><rect x="132.4" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>92bab34: 3 warning(s)</title></rect><rect x="132.4" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>92bab34: 0 error(s)</title></rect><text x="152.7" y="194.0" text-anchor="middle" font-size="11" fill="#475569">92bab34</text><text x="152.7" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">3</text></g><g><rect x="204.8" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>ad43910: 3 warning(s)</title></rect><rect x="204.8" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>ad43910: 0 error(s)</title></rect><text x="225.1" y="194.0" text-anchor="middle" font-size="11" fill="#475569">ad43910</text><text x="225.1" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">3</text></g><g><rect x="277.3" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>599df86: 3 warning(s)</title></rect><rect x="277.3" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>599df86: 0 error(s)</title></rect><text x="297.6" y="194.0" text-anchor="middle" font-size="11" fill="#475569">599df86</text><text x="297.6" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">3</text></g><g><rect x="349.7" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>76cccaf: 3 warning(s)</title></rect><rect x="349.7" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>76cccaf: 0 error(s)</title></rect><text x="370.0" y="194.0" text-anchor="middle" font-size="11" fill="#475569">76cccaf</text><text x="370.0" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">3</text></g><g><rect x="422.2" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>6d249ab: 3 warning(s)</title></rect><rect x="422.2" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>6d249ab: 0 error(s)</title></rect><text x="442.4" y="194.0" text-anchor="middle" font-size="11" fill="#475569">6d249ab</text><text x="442.4" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">3</text></g><g><rect x="494.6" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>945d85e: 3 warning(s)</title></rect><rect x="494.6" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>945d85e: 0 error(s)</title></rect><text x="514.9" y="194.0" text-anchor="middle" font-size="11" fill="#475569">945d85e</text><text x="514.9" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">3</text></g><g><rect x="567.0" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>e51c6b8: 3 warning(s)</title></rect><rect x="567.0" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>e51c6b8: 0 error(s)</title></rect><text x="587.3" y="194.0" text-anchor="middle" font-size="11" fill="#475569">e51c6b8</text><text x="587.3" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">3</text></g><g><rect x="639.5" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>5d3476a: 3 warning(s)</title></rect><rect x="639.5" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>5d3476a: 0 error(s)</title></rect><text x="659.8" y="194.0" text-anchor="middle" font-size="11" fill="#475569">5d3476a</text><text x="659.8" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">3</text></g>
+    <g><rect x="59.9" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>b1a10b6: 2 warning(s)</title></rect><rect x="59.9" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>b1a10b6: 0 error(s)</title></rect><text x="80.2" y="194.0" text-anchor="middle" font-size="11" fill="#475569">b1a10b6</text><text x="80.2" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">2</text></g><g><rect x="132.4" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>92bab34: 2 warning(s)</title></rect><rect x="132.4" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>92bab34: 0 error(s)</title></rect><text x="152.7" y="194.0" text-anchor="middle" font-size="11" fill="#475569">92bab34</text><text x="152.7" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">2</text></g><g><rect x="204.8" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>ad43910: 2 warning(s)</title></rect><rect x="204.8" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>ad43910: 0 error(s)</title></rect><text x="225.1" y="194.0" text-anchor="middle" font-size="11" fill="#475569">ad43910</text><text x="225.1" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">2</text></g><g><rect x="277.3" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>599df86: 2 warning(s)</title></rect><rect x="277.3" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>599df86: 0 error(s)</title></rect><text x="297.6" y="194.0" text-anchor="middle" font-size="11" fill="#475569">599df86</text><text x="297.6" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">2</text></g><g><rect x="349.7" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>76cccaf: 2 warning(s)</title></rect><rect x="349.7" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>76cccaf: 0 error(s)</title></rect><text x="370.0" y="194.0" text-anchor="middle" font-size="11" fill="#475569">76cccaf</text><text x="370.0" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">2</text></g><g><rect x="422.2" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>6d249ab: 2 warning(s)</title></rect><rect x="422.2" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>6d249ab: 0 error(s)</title></rect><text x="442.4" y="194.0" text-anchor="middle" font-size="11" fill="#475569">6d249ab</text><text x="442.4" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">2</text></g><g><rect x="494.6" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>945d85e: 2 warning(s)</title></rect><rect x="494.6" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>945d85e: 0 error(s)</title></rect><text x="514.9" y="194.0" text-anchor="middle" font-size="11" fill="#475569">945d85e</text><text x="514.9" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">2</text></g><g><rect x="567.0" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>e51c6b8: 2 warning(s)</title></rect><rect x="567.0" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>e51c6b8: 0 error(s)</title></rect><text x="587.3" y="194.0" text-anchor="middle" font-size="11" fill="#475569">e51c6b8</text><text x="587.3" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">2</text></g><g><rect x="639.5" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>5d3476a: 2 warning(s)</title></rect><rect x="639.5" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>5d3476a: 0 error(s)</title></rect><text x="659.8" y="194.0" text-anchor="middle" font-size="11" fill="#475569">5d3476a</text><text x="659.8" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">2</text></g>
   </svg>
         <table>
           <thead><tr><th>Rule</th><th>Severity</th><th>Location</th><th>First Seen</th><th>Last Seen</th><th>Status</th></tr></thead>
@@ -158,22 +152,6 @@
                         <td><span class="badge badge-warn">WARNING</span></td>
                         <td><code>src/issues/repository.ts:137</code></td>
                         <td><code>b1a10b6</code> (2026-11-16)<div class="muted">Add AI pair programming workflow kit POC</div></td>
-                        <td><code>5d3476a</code></td>
-                        <td><span class="badge badge-warn">ACTIVE</span></td>
-                      </tr>
-<tr>
-                        <td><code>ARCH-006</code></td>
-                        <td><span class="badge badge-warn">WARNING</span></td>
-                        <td><code>src/issues/repository.ts:69</code></td>
-                        <td><code>b1a10b6</code> (2026-11-16)<div class="muted">Add AI pair programming workflow kit POC</div></td>
-                        <td><code>b1a10b6</code></td>
-                        <td><span class="badge badge-pass">RESOLVED</span></td>
-                      </tr>
-<tr>
-                        <td><code>ARCH-006</code></td>
-                        <td><span class="badge badge-warn">WARNING</span></td>
-                        <td><code>src/issues/repository.ts:93</code></td>
-                        <td><code>92bab34</code> (2026-11-16)<div class="muted">Add priority sorting via live workflow run and tighten review gate</div></td>
                         <td><code>5d3476a</code></td>
                         <td><span class="badge badge-warn">ACTIVE</span></td>
                       </tr>
@@ -231,7 +209,7 @@
       </section>
     <section class="card">
           <h2>AI Provenance Ledger (<code>.ai-workflow/provenance.jsonl</code>)</h2>
-          <p class="muted">Recorded commits: <strong>5</strong> | AI-assisted commits: <strong>5</strong></p>
+          <p class="muted">Recorded commits: <strong>6</strong> | AI-assisted commits: <strong>6</strong></p>
           <table>
             <thead><tr><th>Commit</th><th>Subject</th><th>AI-Assisted</th><th>AI-Tool</th><th>Human-Reviewed-By</th><th>Checklist</th></tr></thead>
             <tbody>
@@ -270,6 +248,14 @@
 <tr>
                     <td><code>78c1f54</code></td>
                     <td>Add drift detection, HTML compliance dashboard, and ruleset maintenance doc</td>
+                    <td>yes</td>
+                    <td>antigravity</td>
+                    <td>Ahmed Maher</td>
+                    <td><code>verified</code></td>
+                  </tr>
+<tr>
+                    <td><code>9d58a7f</code></td>
+                    <td>Add generated compliance reports, skills evidence matrix, and README links</td>
                     <td>yes</td>
                     <td>antigravity</td>
                     <td>Ahmed Maher</td>

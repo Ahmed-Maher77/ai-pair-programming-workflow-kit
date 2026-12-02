@@ -533,6 +533,25 @@ function isUntrustedExpression(expr: ts.Expression): boolean {
   return false;
 }
 
+/**
+ * Documented allowlist of SQL template interpolations that are safe by construction.
+ * Key: repo-relative file path. Value: identifiers that may appear as `${identifier}` inside
+ * `.prepare()` / `.exec()` templates in that file. Every entry must be built only from
+ * static, code-owned fragments (never user input) and be reviewed before being added:
+ * - `whereClause`: joins fixed condition strings that only use "?" placeholders.
+ * - `orderBy`: looked up from the closed ORDER_BY constant map.
+ * Any other interpolation (including calls and property access) is an ARCH-006 error.
+ */
+export const SQL_INTERPOLATION_ALLOWLIST: Readonly<Record<string, readonly string[]>> = {
+  'src/issues/repository.ts': ['whereClause', 'orderBy'],
+};
+
+function isAllowlistedSqlInterpolation(file: string, expr: ts.Expression): boolean {
+  if (!ts.isIdentifier(expr)) return false;
+  const allowed = SQL_INTERPOLATION_ALLOWLIST[normalizePath(file)];
+  return allowed?.includes(expr.text) ?? false;
+}
+
 function checkParameterisedSql(sf: ts.SourceFile, file: string): RuleViolation[] {
   const violations: RuleViolation[] = [];
 
@@ -561,30 +580,22 @@ function checkParameterisedSql(sf: ts.SourceFile, file: string): RuleViolation[]
           ),
         );
       } else if (ts.isTemplateExpression(arg)) {
-        const hasDirectUntrusted = arg.templateSpans.some((span) =>
-          isUntrustedExpression(span.expression),
-        );
-        if (hasDirectUntrusted) {
+        const callName = node.expression.name.text;
+        for (const span of arg.templateSpans) {
+          const exprText = span.expression.getText(sf);
+          if (isAllowlistedSqlInterpolation(file, span.expression)) {
+            continue;
+          }
+          const detail = isUntrustedExpression(span.expression)
+            ? 'Dynamic expression'
+            : 'Interpolation';
           violations.push(
             makeViolation(
               'ARCH-006',
               'error',
               file,
-              getLine(sf, arg),
-              `Dynamic expression interpolated directly into .${node.expression.name.text}() SQL template; use "?" placeholders.`,
-            ),
-          );
-        } else {
-          const names = arg.templateSpans
-            .map((span) => span.expression.getText(sf))
-            .join(', ');
-          violations.push(
-            makeViolation(
-              'ARCH-006',
-              'warning',
-              file,
-              getLine(sf, arg),
-              `Template fragment interpolation (${names}) inside .${node.expression.name.text}(); keep clauses strictly allowlisted or split into static prepared statements.`,
+              getLine(sf, span.expression),
+              `${detail} \${${exprText}} interpolated into .${callName}() SQL template; use "?" placeholders or add a reviewed entry to SQL_INTERPOLATION_ALLOWLIST.`,
             ),
           );
         }

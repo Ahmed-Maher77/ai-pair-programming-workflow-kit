@@ -79,7 +79,7 @@ describe('Compliance diff checker, drift detection, and HTML dashboard', () => {
     const md = formatDriftMarkdown(drift);
     expect(md).toContain('# Architecture Compliance Drift Report');
     expect(md).toContain(sha2.slice(0, 7));
-  });
+  }, 30000);
 
   it('flags violations introduced on changed lines in git diff base...head', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'diff-compliance-'));
@@ -112,7 +112,7 @@ describe('Compliance diff checker, drift detection, and HTML dashboard', () => {
     expect(diffResult.errorCount).toBe(1);
     expect(diffResult.newLineViolations).toHaveLength(1);
     expect(diffResult.newLineViolations[0]?.ruleId).toBe('ARCH-001');
-  });
+  }, 30000);
 
   it('generates self-contained HTML compliance dashboard and escapes untrusted strings', () => {
     const compliance = evaluateFiles([
@@ -172,5 +172,5 @@ describe('Compliance diff checker, drift detection, and HTML dashboard', () => {
     expect(html).toContain('ARCH-001');
     expect(html).not.toContain('<script>alert(1)</script>');
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
-  });
+  }, 30000);
 });

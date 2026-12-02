@@ -33,22 +33,25 @@ jobs:
       - name: Run full test suite
         run: npm test
 
-      - name: Resolve comparison base ref
+      - name: Resolve comparison base and head refs
         id: refs
+        env:
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          # On pull_request the checked-out HEAD is GitHub's synthetic merge commit, which has no
+          # ADLC trailers. Validate the real PR head commit range instead.
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          BASE_REF="${{ github.event.pull_request.base.ref }}"
-          if [ -z "$BASE_REF" ]; then
-            BASE_REF="master"
-          fi
+          BASE_REF="${PR_BASE_REF:-master}"
           echo "base=origin/${BASE_REF}" >> "$GITHUB_OUTPUT"
+          echo "head=${HEAD_SHA}" >> "$GITHUB_OUTPUT"
 
       - name: Run PR deterministic pre-review, security, and static checks
         run: |
-          npm run adlc:pr-checks -- --base "${{ steps.refs.outputs.base }}" --head HEAD --out-dir reports --skip-tests
+          npm run adlc:pr-checks -- --base "${{ steps.refs.outputs.base }}" --head "${{ steps.refs.outputs.head }}" --out-dir reports --skip-tests
 
       - name: Enforce ADLC architecture and human-review gate
         run: |
-          npm run adlc:arch-gate -- --base "${{ steps.refs.outputs.base }}" --head HEAD
+          npm run adlc:arch-gate -- --base "${{ steps.refs.outputs.base }}" --head "${{ steps.refs.outputs.head }}"
 
       - name: Generate architecture compliance reports (JSON & Markdown)
         run: |
@@ -56,7 +59,7 @@ jobs:
 
       - name: Check PR diff against architecture policy-as-code rules
         run: |
-          npm run compliance:diff -- --base "${{ steps.refs.outputs.base }}" --head HEAD
+          npm run compliance:diff -- --base "${{ steps.refs.outputs.base }}" --head "${{ steps.refs.outputs.head }}" --fail-on-new-warnings
 
       - name: Run architecture drift detection on base branch history
         run: |

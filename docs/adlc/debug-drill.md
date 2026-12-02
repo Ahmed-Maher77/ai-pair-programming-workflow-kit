@@ -4,7 +4,9 @@ This document defines the repeatable ADLC governance debug drill and records one
 
 ## 1. Drill Objective & Scope
 
-Verify that local commit hooks, policy-as-code diff checks, and static analysis fail closed when an AI-assisted change violates repository governance rules, and recover cleanly once the defect is remediated.
+Verify that the provenance validator, policy-as-code diff checks, and static analysis fail closed (non-zero exit) when an AI-assisted change violates repository governance rules, and recover cleanly once the defect is remediated.
+
+**What this drill demonstrates and what it does not:** the executed record below calls `provenance.ts check-msg` directly against a message file; it does not exercise git's hook mechanism. That the hook wiring itself blocks a bad commit and allows a good one is covered separately by [`tests/adlc/hooks.test.ts`](../../tests/adlc/hooks.test.ts), which runs the real `.githooks/commit-msg` script in a temporary git repository (with `core.hooksPath` pointing at `.githooks`) and asserts a bad message is rejected (no commit created) and a compliant message is accepted. Hooks are a local convenience only (`git commit --no-verify` skips them); the CI arch gate is the enforcing control.
 
 ## 2. Repeatable Drill Procedure
 

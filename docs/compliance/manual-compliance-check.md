@@ -3,7 +3,7 @@
 - **Baseline Commit Audited:** `5d3476a` (`master`)
 - **Scope Inspected:** `src/app.ts`, `src/db.ts`, `src/errors.ts`, `src/server.ts`, `src/issues/{routes,service,repository,validation,types}.ts`, `scripts/seed.ts`, `scripts/workflow/*.ts`, `tests/**/*.ts`
 - **API Spec Note (Spectral):** No OpenAPI/Swagger file (`*.yaml`, `*.yml`, `*openapi*`, `*swagger*`) exists in this repository, so Spectral OpenAPI linting is not applicable.
-- **Automated Cross-Check (`npm run compliance:check`):** `0` errors, `3` warnings across `34` TypeScript files (`ARCH-001`..`ARCH-006`).
+- **Automated Cross-Check (`npm run compliance:check`):** current counts are in [`reports/compliance-report.md`](../../reports/compliance-report.md) (`ARCH-001`..`ARCH-006`).
 
 ## 1. Per-Rule Assessment Summary
 
@@ -14,7 +14,7 @@
 | 3. Repository contains only SQL (`src/issues/repository.ts`) | **Minor / Medium violations** | `V-04`, `V-05` | `ARCH-003`: WARN (`V-04`) |
 | 4. Validation is separate (`src/issues/validation.ts`) | **Minor boundary inconsistency** | `V-06` (dependency boundary clean) | `ARCH-004`: PASS |
 | 5. `.js` import extensions (`NodeNext`) | **Compliant** | 0 violations (in `src/`, `scripts/`, `tests/`) | `ARCH-005`: PASS |
-| 6. Parameterised SQL | **Medium structural risk** | `V-07` (`?` used for values; clauses interpolated) | `ARCH-006`: WARN (`V-07`) |
+| 6. Parameterised SQL | **Medium structural risk** | `V-07` (`?` used for values; clauses interpolated) | `ARCH-006`: PASS (`V-07` clause interpolations `whereClause`/`orderBy` are now an explicit reviewed allowlist entry; any other interpolation is an error) |
 
 ---
 
@@ -61,7 +61,7 @@
 - **`V-07` (Medium) — Template string interpolation of `whereClause` and `orderBy` inside `this.db.prepare(...)`:**
   - *Location:* `src/issues/repository.ts:16-20, 91-98`
   - *Observation:* `findAll()` interpolates `${whereClause}` and `${orderBy}` directly into the SQL template passed to `this.db.prepare(...)`. Although `conditions` only pushes static strings and `orderBy` looks up `ORDER_BY[filter.sort ?? 'default']`, `ORDER_BY` is a plain object (`Record<IssueSort | 'default', string>`) rather than a `Map` or `Object.hasOwn`-guarded lookup. If a caller invokes `repository.findAll({ sort: 'toString' as IssueSort })` bypassing `validation.ts`, `ORDER_BY[...]` evaluates to a function string and throws a SQLite syntax error.
-  - *Policy-as-code:* Flagged as a warning by `ARCH-006` (`src/issues/repository.ts:93`).
+  - *Policy-as-code:* Originally a warning from `ARCH-006` (`src/issues/repository.ts`); now accepted only via the reviewed `SQL_INTERPOLATION_ALLOWLIST` entry, so it no longer appears as a warning.
 
 ---
 

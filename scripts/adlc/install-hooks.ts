@@ -8,11 +8,26 @@ const HOOK_NAMES = ['commit-msg', 'post-commit'] as const;
 export interface HookInstallResult {
   hooksDir: string;
   installed: string[];
+  warnings: string[];
+}
+
+function readHooksPathConfig(rootDir: string): string | null {
+  try {
+    const value = execFileSync('git', ['config', '--get', 'core.hooksPath'], {
+      cwd: rootDir,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    return value.length > 0 ? value : null;
+  } catch {
+    return null; // git exits 1 when the key is unset
+  }
 }
 
 /**
- * Installs tracked `.githooks/*` scripts into the repository's local `.git/hooks` directory
- * without altering git config.
+ * Installs tracked `.githooks/*` scripts into the hooks directory git actually uses for this
+ * repository (`git rev-parse --git-path hooks`, which also resolves worktrees) without altering
+ * git config. Warns when `core.hooksPath` is set, because it redirects where git looks for hooks.
  */
 export function installHooks(rootDir = process.cwd()): HookInstallResult {
   const sourceDir = path.resolve(rootDir, '.githooks');
@@ -20,12 +35,18 @@ export function installHooks(rootDir = process.cwd()): HookInstallResult {
     throw new Error(`Hooks source directory not found at ${sourceDir}`);
   }
 
-  const gitDirRaw = execFileSync('git', ['rev-parse', '--git-dir'], {
+  const hooksDirRaw = execFileSync('git', ['rev-parse', '--git-path', 'hooks'], {
     cwd: rootDir,
     encoding: 'utf8',
   }).trim();
-  const gitDir = path.isAbsolute(gitDirRaw) ? gitDirRaw : path.resolve(rootDir, gitDirRaw);
-  const hooksDir = path.join(gitDir, 'hooks');
+  const hooksDir = path.isAbsolute(hooksDirRaw) ? hooksDirRaw : path.resolve(rootDir, hooksDirRaw);
+  const warnings: string[] = [];
+  const configuredHooksPath = readHooksPathConfig(rootDir);
+  if (configuredHooksPath !== null) {
+    warnings.push(
+      `core.hooksPath is set to "${configuredHooksPath}"; git runs hooks from ${hooksDir}, so hooks were installed there and any other hooks directory is ignored. Unset it (git config --unset core.hooksPath) if that is not intended.`,
+    );
+  }
   fs.mkdirSync(hooksDir, { recursive: true });
 
   const installed: string[] = [];
@@ -44,7 +65,7 @@ export function installHooks(rootDir = process.cwd()): HookInstallResult {
     installed.push(dest);
   }
 
-  return { hooksDir, installed };
+  return { hooksDir, installed, warnings };
 }
 
 function main(): void {
@@ -52,6 +73,9 @@ function main(): void {
   console.log(`[HOOKS INSTALLED] Target directory: ${result.hooksDir}`);
   for (const file of result.installed) {
     console.log(`  - ${file}`);
+  }
+  for (const warning of result.warnings) {
+    console.warn(`[WARN] ${warning}`);
   }
 }
 

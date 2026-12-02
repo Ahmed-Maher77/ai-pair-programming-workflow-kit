@@ -82,3 +82,13 @@ npm run adlc:provenance -- record-commit HEAD
 # Validate all commits in a branch range
 npm run adlc:provenance -- check-range master HEAD
 ```
+
+## Tests-Not-Needed Exception
+
+The architecture gate (`npm run adlc:arch-gate`) requires every AI-assisted commit that changes production code (`src/`, `scripts/`, `ui/src/`) to change a test file (`tests/`, `*.test.ts`, `*.spec.ts`) **in the same commit**. Tests edited in another commit do not count. When a change genuinely needs no new test (for example a pure rename or comment-only edit covered by existing tests), add a trailer with a concrete reason:
+
+```text
+Tests-Not-Needed: pure rename, behaviour covered by existing repository tests
+```
+
+Empty, very short (under 10 characters), or placeholder reasons (`todo`, `n/a`, `<reason>`) are rejected. Accepted waivers are reported as gate warnings.
