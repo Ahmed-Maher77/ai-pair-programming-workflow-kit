@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Architecture &amp; ADLC Compliance Dashboard</title>
+  <style>
+    :root { --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 48px; }
+    header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    h1 { margin: 0; font-size: 1.6rem; }
+    h2 { margin-top: 0; font-size: 1.15rem; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .kpi .label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .value { font-size: 1.65rem; font-weight: 700; margin-top: 4px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin-bottom: 20px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+    td.num, th.num { text-align: right; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 2px 5px; border-radius: 4px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .badge-pass { background: #dcfce7; color: #166534; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-fail { background: #fee2e2; color: #991b1b; }
+    .swatch-warn, .swatch-err { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 4px 0 10px; vertical-align: middle; }
+    .swatch-warn { background: #d97706; }
+    .swatch-err { background: #dc2626; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Architecture &amp; ADLC Compliance Dashboard</h1>
+        <div class="muted">Generated 2026-12-02T14:45:48.777Z</div>
+      </div>
+      <span class="badge badge-pass">COMPLIANT (0 ERRORS)</span>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi"><div class="label">Files Checked</div><div class="value">37</div></div>
+      <div class="kpi"><div class="label">Rules Passing</div><div class="value">3 / 6</div></div>
+      <div class="kpi"><div class="label">Errors</div><div class="value">0</div></div>
+      <div class="kpi"><div class="label">Warnings</div><div class="value">3</div></div>
+      <div class="kpi"><div class="label">Drift Commits</div><div class="value">9</div></div>
+    </section>
+
+    <section class="card">
+      <h2>Policy-as-Code Rule Breakdown</h2>
+      <table>
+        <thead><tr><th>Rule ID</th><th>Rule</th><th>Status</th><th class="num">Files</th><th class="num">Errors</th><th class="num">Warnings</th></tr></thead>
+        <tbody><tr>
+        <td><code>ARCH-001</code></td>
+        <td><strong>Routes Stay Thin HTTP Adapters</strong><div class="muted">routes-thin</div></td>
+        <td><span class="badge badge-pass">PASS</span></td>
+        <td class="num">1</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+      </tr>
+<tr>
+        <td><code>ARCH-002</code></td>
+        <td><strong>Service Layer Owns Business Rules</strong><div class="muted">service-owns-business-rules</div></td>
+        <td><span class="badge badge-warn">WARN</span></td>
+        <td class="num">2</td>
+        <td class="num">0</td>
+        <td class="num">1</td>
+      </tr>
+<tr>
+        <td><code>ARCH-003</code></td>
+        <td><strong>Repository Owns SQL Persistence Only</strong><div class="muted">repository-only-sql</div></td>
+        <td><span class="badge badge-warn">WARN</span></td>
+        <td class="num">1</td>
+        <td class="num">0</td>
+        <td class="num">1</td>
+      </tr>
+<tr>
+        <td><code>ARCH-004</code></td>
+        <td><strong>Validation Remains Pure and Separate</strong><div class="muted">validation-separate</div></td>
+        <td><span class="badge badge-pass">PASS</span></td>
+        <td class="num">3</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+      </tr>
+<tr>
+        <td><code>ARCH-005</code></td>
+        <td><strong>NodeNext .js Relative Import Extensions</strong><div class="muted">js-import-extensions</div></td>
+        <td><span class="badge badge-pass">PASS</span></td>
+        <td class="num">37</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+      </tr>
+<tr>
+        <td><code>ARCH-006</code></td>
+        <td><strong>Parameterised SQL Queries Only</strong><div class="muted">parameterised-sql</div></td>
+        <td><span class="badge badge-warn">WARN</span></td>
+        <td class="num">26</td>
+        <td class="num">0</td>
+        <td class="num">1</td>
+      </tr></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Current Findings</h2>
+      <table>
+          <thead><tr><th>Rule</th><th>Severity</th><th>Location</th><th>Message</th></tr></thead>
+          <tbody>
+            <tr>
+                  <td><code>ARCH-002</code></td>
+                  <td><span class="badge badge-warn">WARNING</span></td>
+                  <td><code>scripts/seed.ts:3</code></td>
+                  <td>Script imports repository directly (&quot;../src/issues/repository.js&quot;) instead of routing through IssueService.</td>
+                </tr>
+<tr>
+                  <td><code>ARCH-003</code></td>
+                  <td><span class="badge badge-warn">WARNING</span></td>
+                  <td><code>src/issues/repository.ts:137</code></td>
+                  <td>Repository update() performs read-modify-write merge (this.findById + object spread) rather than pure SQL persistence.</td>
+                </tr>
+<tr>
+                  <td><code>ARCH-006</code></td>
+                  <td><span class="badge badge-warn">WARNING</span></td>
+                  <td><code>src/issues/repository.ts:93</code></td>
+                  <td>Template fragment interpolation (whereClause, orderBy) inside .prepare(); keep clauses strictly allowlisted or split into static prepared statements.</td>
+                </tr>
+          </tbody>
+        </table>
+    </section>
+
+    <section class="card">
+        <h2>Architecture Drift Detection (<code>master</code>, last 9 commit(s))</h2>
+        <p class="muted">Active in HEAD: <strong>3</strong> | Resolved in window: <strong>1</strong> | Legend: <span class="swatch-warn"></span> Warnings <span class="swatch-err"></span> Errors</p>
+        <svg viewBox="0 0 720 220" width="100%" height="220" role="img" aria-label="Architecture violations per commit">
+    <line x1="44" y1="178" x2="696" y2="178" stroke="#cbd5e1" stroke-width="1.5" />
+    <line x1="44" y1="24" x2="44" y2="178" stroke="#cbd5e1" stroke-width="1.5" />
+    <text x="36" y="28" text-anchor="end" font-size="11" fill="#64748b">3</text>
+    <text x="36" y="178" text-anchor="end" font-size="11" fill="#64748b">0</text>
+    <g><rect x="59.9" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>b1a10b6: 3 warning(s)</title></rect><rect x="59.9" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>b1a10b6: 0 error(s)</title></rect><text x="80.2" y="194.0" text-anchor="middle" font-size="11" fill="#475569">b1a10b6</text><text x="80.2" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">3</text></g><g><rect x="132.4" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>92bab34: 3 warning(s)</title></rect><rect x="132.4" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>92bab34: 0 error(s)</title></rect><text x="152.7" y="194.0" text-anchor="middle" font-size="11" fill="#475569">92bab34</text><text x="152.7" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">3</text></g><g><rect x="204.8" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>ad43910: 3 warning(s)</title></rect><rect x="204.8" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>ad43910: 0 error(s)</title></rect><text x="225.1" y="194.0" text-anchor="middle" font-size="11" fill="#475569">ad43910</text><text x="225.1" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">3</text></g><g><rect x="277.3" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>599df86: 3 warning(s)</title></rect><rect x="277.3" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>599df86: 0 error(s)</title></rect><text x="297.6" y="194.0" text-anchor="middle" font-size="11" fill="#475569">599df86</text><text x="297.6" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">3</text></g><g><rect x="349.7" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>76cccaf: 3 warning(s)</title></rect><rect x="349.7" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>76cccaf: 0 error(s)</title></rect><text x="370.0" y="194.0" text-anchor="middle" font-size="11" fill="#475569">76cccaf</text><text x="370.0" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">3</text></g><g><rect x="422.2" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>6d249ab: 3 warning(s)</title></rect><rect x="422.2" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>6d249ab: 0 error(s)</title></rect><text x="442.4" y="194.0" text-anchor="middle" font-size="11" fill="#475569">6d249ab</text><text x="442.4" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">3</text></g><g><rect x="494.6" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>945d85e: 3 warning(s)</title></rect><rect x="494.6" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>945d85e: 0 error(s)</title></rect><text x="514.9" y="194.0" text-anchor="middle" font-size="11" fill="#475569">945d85e</text><text x="514.9" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">3</text></g><g><rect x="567.0" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>e51c6b8: 3 warning(s)</title></rect><rect x="567.0" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>e51c6b8: 0 error(s)</title></rect><text x="587.3" y="194.0" text-anchor="middle" font-size="11" fill="#475569">e51c6b8</text><text x="587.3" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">3</text></g><g><rect x="639.5" y="24.0" width="40.6" height="154.0" fill="#d97706" rx="3"><title>5d3476a: 3 warning(s)</title></rect><rect x="639.5" y="24.0" width="40.6" height="0.0" fill="#dc2626" rx="3"><title>5d3476a: 0 error(s)</title></rect><text x="659.8" y="194.0" text-anchor="middle" font-size="11" fill="#475569">5d3476a</text><text x="659.8" y="19.0" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">3</text></g>
+  </svg>
+        <table>
+          <thead><tr><th>Rule</th><th>Severity</th><th>Location</th><th>First Seen</th><th>Last Seen</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr>
+                        <td><code>ARCH-002</code></td>
+                        <td><span class="badge badge-warn">WARNING</span></td>
+                        <td><code>scripts/seed.ts:3</code></td>
+                        <td><code>b1a10b6</code> (2026-11-16)<div class="muted">Add AI pair programming workflow kit POC</div></td>
+                        <td><code>5d3476a</code></td>
+                        <td><span class="badge badge-warn">ACTIVE</span></td>
+                      </tr>
+<tr>
+                        <td><code>ARCH-003</code></td>
+                        <td><span class="badge badge-warn">WARNING</span></td>
+                        <td><code>src/issues/repository.ts:137</code></td>
+                        <td><code>b1a10b6</code> (2026-11-16)<div class="muted">Add AI pair programming workflow kit POC</div></td>
+                        <td><code>5d3476a</code></td>
+                        <td><span class="badge badge-warn">ACTIVE</span></td>
+                      </tr>
+<tr>
+                        <td><code>ARCH-006</code></td>
+                        <td><span class="badge badge-warn">WARNING</span></td>
+                        <td><code>src/issues/repository.ts:69</code></td>
+                        <td><code>b1a10b6</code> (2026-11-16)<div class="muted">Add AI pair programming workflow kit POC</div></td>
+                        <td><code>b1a10b6</code></td>
+                        <td><span class="badge badge-pass">RESOLVED</span></td>
+                      </tr>
+<tr>
+                        <td><code>ARCH-006</code></td>
+                        <td><span class="badge badge-warn">WARNING</span></td>
+                        <td><code>src/issues/repository.ts:93</code></td>
+                        <td><code>92bab34</code> (2026-11-16)<div class="muted">Add priority sorting via live workflow run and tighten review gate</div></td>
+                        <td><code>5d3476a</code></td>
+                        <td><span class="badge badge-warn">ACTIVE</span></td>
+                      </tr>
+          </tbody>
+        </table>
+      </section>
+    <section class="card">
+        <h2>PR Governance &amp; Security Gate (<code>master...HEAD</code>)</h2>
+        <p>Verdict: <span class="badge badge-pass">PASSED</span></p>
+        <table>
+          <thead><tr><th>Check</th><th>Status</th><th>Summary</th></tr></thead>
+          <tbody>
+            <tr>
+                  <td>TypeScript Typecheck</td>
+                  <td><span class="badge badge-pass">PASS</span></td>
+                  <td>tsc --noEmit exited 0.</td>
+                </tr>
+<tr>
+                  <td>Automated Test Suite</td>
+                  <td><span class="badge badge-pass">PASS</span></td>
+                  <td>npm test exited 0.</td>
+                </tr>
+<tr>
+                  <td>Reviewer Handoff Schemas &amp; Tool Allowlist</td>
+                  <td><span class="badge badge-pass">PASS</span></td>
+                  <td>All 9 handoff artifact(s) and agent tool allowlists valid.</td>
+                </tr>
+<tr>
+                  <td>Diff Test-Integrity Guard</td>
+                  <td><span class="badge badge-pass">PASS</span></td>
+                  <td>No .skip/.only/xtest weakening detected in master...HEAD.</td>
+                </tr>
+<tr>
+                  <td>npm Dependency Audit</td>
+                  <td><span class="badge badge-warn">WARN</span></td>
+                  <td>Production dependencies pass (--omit=dev: 0 high/critical). DevDependencies report 0 high, 2 critical.</td>
+                </tr>
+<tr>
+                  <td>Secret Scan</td>
+                  <td><span class="badge badge-pass">PASS</span></td>
+                  <td>Scanned 149 file(s); 0 secrets found.</td>
+                </tr>
+<tr>
+                  <td>Deterministic Static Analysis</td>
+                  <td><span class="badge badge-pass">PASS</span></td>
+                  <td>Scanned 26 TypeScript file(s); errors=0, warnings=0.</td>
+                </tr>
+<tr>
+                  <td>ADLC Architecture &amp; Human-Review Gate</td>
+                  <td><span class="badge badge-pass">PASS</span></td>
+                  <td>Checked 5 commit(s) (5 AI-assisted); human review &amp; test rules satisfied.</td>
+                </tr>
+          </tbody>
+        </table>
+      </section>
+    <section class="card">
+          <h2>AI Provenance Ledger (<code>.ai-workflow/provenance.jsonl</code>)</h2>
+          <p class="muted">Recorded commits: <strong>5</strong> | AI-assisted commits: <strong>5</strong></p>
+          <table>
+            <thead><tr><th>Commit</th><th>Subject</th><th>AI-Assisted</th><th>AI-Tool</th><th>Human-Reviewed-By</th><th>Checklist</th></tr></thead>
+            <tbody>
+              <tr>
+                    <td><code>a38bb83</code></td>
+                    <td>Add ADLC provenance convention, checklist, and commit hooks</td>
+                    <td>yes</td>
+                    <td>antigravity</td>
+                    <td>Ahmed Maher</td>
+                    <td><code>verified</code></td>
+                  </tr>
+<tr>
+                    <td><code>d155234</code></td>
+                    <td>Add PR security checks, static analysis, arch gate, and CI workflow</td>
+                    <td>yes</td>
+                    <td>antigravity</td>
+                    <td>Ahmed Maher</td>
+                    <td><code>verified</code></td>
+                  </tr>
+<tr>
+                    <td><code>162a638</code></td>
+                    <td>Add manual compliance check, policy-as-code rules, and PR diff checker</td>
+                    <td>yes</td>
+                    <td>antigravity</td>
+                    <td>Ahmed Maher</td>
+                    <td><code>verified</code></td>
+                  </tr>
+<tr>
+                    <td><code>277f9a9</code></td>
+                    <td>Add executed ADLC debug drill, proposal, retrospective, and runbook</td>
+                    <td>yes</td>
+                    <td>antigravity</td>
+                    <td>Ahmed Maher</td>
+                    <td><code>verified</code></td>
+                  </tr>
+<tr>
+                    <td><code>78c1f54</code></td>
+                    <td>Add drift detection, HTML compliance dashboard, and ruleset maintenance doc</td>
+                    <td>yes</td>
+                    <td>antigravity</td>
+                    <td>Ahmed Maher</td>
+                    <td><code>verified</code></td>
+                  </tr>
+            </tbody>
+          </table>
+        </section>
+  </main>
+</body>
+</html>

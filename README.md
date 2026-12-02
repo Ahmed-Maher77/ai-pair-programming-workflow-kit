@@ -115,7 +115,31 @@ npm run workflow:gate -- issue-filtering
 npm run workflow:tool-guard -- github_delete_repo
 ```
 
-See [`docs/architecture.md`](./docs/architecture.md), [`docs/failure-scenarios.md`](./docs/failure-scenarios.md), [`docs/mcp-setup.md`](./docs/mcp-setup.md), [`docs/demo-script.md`](./docs/demo-script.md), [`docs/hallucination-checklist.md`](./docs/hallucination-checklist.md), [`docs/hallucination-retrospective.md`](./docs/hallucination-retrospective.md), and [`docs/tool-catalog.md`](./docs/tool-catalog.md) for full details.
+See [`docs/architecture.md`](./docs/architecture.md), [`docs/failure-scenarios.md`](./docs/failure-scenarios.md), [`docs/mcp-setup.md`](./docs/mcp-setup.md), [`docs/demo-script.md`](./docs/demo-script.md), [`docs/hallucination-checklist.md`](./docs/hallucination-checklist.md), [`docs/hallucination-retrospective.md`](./docs/hallucination-retrospective.md), [`docs/tool-catalog.md`](./docs/tool-catalog.md), and [`docs/skills-evidence.md`](./docs/skills-evidence.md) for full details.
+
+## ADLC Governance & Architecture Compliance
+
+This repository enforces commit provenance, PR security/static checks, and policy-as-code architecture compliance:
+
+```bash
+# Install commit-msg and post-commit provenance hooks (.git/hooks/)
+npm run hooks:install
+
+# Run ADLC architecture & human-review gate and full PR check suite
+npm run adlc:arch-gate -- --base master --head HEAD
+npm run adlc:pr-checks -- --base master --head HEAD --out-dir reports
+
+# Run architecture policy-as-code checks, diff checks, drift detection, and HTML dashboard
+npm run compliance:check
+npm run compliance:diff -- --base master --head HEAD
+npm run compliance:report
+npm run compliance:drift -- --branch master --limit 10 --out-dir reports
+npm run compliance:dashboard
+```
+
+- **Evidence Matrix:** [`docs/skills-evidence.md`](./docs/skills-evidence.md)
+- **ADLC Docs:** [`provenance-convention.md`](./docs/adlc/provenance-convention.md), [`pre-merge-review-checklist.md`](./docs/adlc/pre-merge-review-checklist.md), [`debug-drill.md`](./docs/adlc/debug-drill.md), [`process-improvement-proposal.md`](./docs/adlc/process-improvement-proposal.md), [`governance-retrospective.md`](./docs/adlc/governance-retrospective.md), [`runbook.md`](./docs/adlc/runbook.md)
+- **Compliance & Reports:** [`manual-compliance-check.md`](./docs/compliance/manual-compliance-check.md), [`ruleset-maintenance.md`](./docs/compliance/ruleset-maintenance.md), [`reports/compliance-report.md`](./reports/compliance-report.md), [`reports/drift-report.md`](./reports/drift-report.md), [`reports/pr-gate-report.md`](./reports/pr-gate-report.md), [`reports/compliance-dashboard.html`](./reports/compliance-dashboard.html)
 
 ## Deliverables Checklist (Spec §18)
 

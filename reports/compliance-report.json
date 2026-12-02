@@ -1,0 +1,128 @@
+{
+  "generatedAt": "2026-12-02T14:45:48.777Z",
+  "passed": true,
+  "summary": {
+    "totalRules": 6,
+    "passedRules": 3,
+    "warnedRules": 3,
+    "failedRules": 0,
+    "totalFilesChecked": 37,
+    "errorCount": 0,
+    "warningCount": 3
+  },
+  "rules": [
+    {
+      "ruleId": "ARCH-001",
+      "name": "routes-thin",
+      "title": "Routes Stay Thin HTTP Adapters",
+      "status": "pass",
+      "errorCount": 0,
+      "warningCount": 0,
+      "filesChecked": 1,
+      "violations": []
+    },
+    {
+      "ruleId": "ARCH-002",
+      "name": "service-owns-business-rules",
+      "title": "Service Layer Owns Business Rules",
+      "status": "warn",
+      "errorCount": 0,
+      "warningCount": 1,
+      "filesChecked": 2,
+      "violations": [
+        {
+          "ruleId": "ARCH-002",
+          "ruleName": "service-owns-business-rules",
+          "severity": "warning",
+          "file": "scripts/seed.ts",
+          "line": 3,
+          "message": "Script imports repository directly (\"../src/issues/repository.js\") instead of routing through IssueService."
+        }
+      ]
+    },
+    {
+      "ruleId": "ARCH-003",
+      "name": "repository-only-sql",
+      "title": "Repository Owns SQL Persistence Only",
+      "status": "warn",
+      "errorCount": 0,
+      "warningCount": 1,
+      "filesChecked": 1,
+      "violations": [
+        {
+          "ruleId": "ARCH-003",
+          "ruleName": "repository-only-sql",
+          "severity": "warning",
+          "file": "src/issues/repository.ts",
+          "line": 137,
+          "message": "Repository update() performs read-modify-write merge (this.findById + object spread) rather than pure SQL persistence."
+        }
+      ]
+    },
+    {
+      "ruleId": "ARCH-004",
+      "name": "validation-separate",
+      "title": "Validation Remains Pure and Separate",
+      "status": "pass",
+      "errorCount": 0,
+      "warningCount": 0,
+      "filesChecked": 3,
+      "violations": []
+    },
+    {
+      "ruleId": "ARCH-005",
+      "name": "js-import-extensions",
+      "title": "NodeNext .js Relative Import Extensions",
+      "status": "pass",
+      "errorCount": 0,
+      "warningCount": 0,
+      "filesChecked": 37,
+      "violations": []
+    },
+    {
+      "ruleId": "ARCH-006",
+      "name": "parameterised-sql",
+      "title": "Parameterised SQL Queries Only",
+      "status": "warn",
+      "errorCount": 0,
+      "warningCount": 1,
+      "filesChecked": 26,
+      "violations": [
+        {
+          "ruleId": "ARCH-006",
+          "ruleName": "parameterised-sql",
+          "severity": "warning",
+          "file": "src/issues/repository.ts",
+          "line": 93,
+          "message": "Template fragment interpolation (whereClause, orderBy) inside .prepare(); keep clauses strictly allowlisted or split into static prepared statements."
+        }
+      ]
+    }
+  ],
+  "violations": [
+    {
+      "ruleId": "ARCH-002",
+      "ruleName": "service-owns-business-rules",
+      "severity": "warning",
+      "file": "scripts/seed.ts",
+      "line": 3,
+      "message": "Script imports repository directly (\"../src/issues/repository.js\") instead of routing through IssueService."
+    },
+    {
+      "ruleId": "ARCH-003",
+      "ruleName": "repository-only-sql",
+      "severity": "warning",
+      "file": "src/issues/repository.ts",
+      "line": 137,
+      "message": "Repository update() performs read-modify-write merge (this.findById + object spread) rather than pure SQL persistence."
+    },
+    {
+      "ruleId": "ARCH-006",
+      "ruleName": "parameterised-sql",
+      "severity": "warning",
+      "file": "src/issues/repository.ts",
+      "line": 93,
+      "message": "Template fragment interpolation (whereClause, orderBy) inside .prepare(); keep clauses strictly allowlisted or split into static prepared statements."
+    }
+  ]
+}

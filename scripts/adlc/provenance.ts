@@ -404,7 +404,8 @@ export function recordCommitProvenance(
     if (!fs.existsSync(absFile)) continue;
     const stat = fs.statSync(absFile);
     if (!stat.isFile() || stat.size > 512_000) continue;
-    if (!/\.(ts|js|mjs|cjs|html|css|md|yml|yaml|sh)$/i.test(relFile)) continue;
+    if (relFile.startsWith('tests/') || /\.(test|spec)\./i.test(relFile)) continue;
+    if (!/\.(ts|js|mjs|cjs)$/i.test(relFile)) continue;
     const content = fs.readFileSync(absFile, 'utf8');
     fileMarkers.push(...scanFileProvenanceMarkers(relFile, content));
   }

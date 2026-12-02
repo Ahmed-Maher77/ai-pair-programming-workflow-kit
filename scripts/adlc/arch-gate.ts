@@ -136,7 +136,7 @@ export function evaluateArchGate(options: ArchGateOptions = {}): ArchGateResult 
         }
       }
 
-      if (content !== undefined) {
+      if (content !== undefined && isProductionCodeFile(normalized)) {
         const markers = scanFileProvenanceMarkers(normalized, content);
         for (const marker of markers) {
           if (marker.assisted === 'yes') {

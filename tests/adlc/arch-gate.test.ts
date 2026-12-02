@@ -157,4 +157,32 @@ describe('ADLC architecture gate', () => {
     expect(result.passed).toBe(false);
     expect(result.errors.some((e) => e.includes('@ai-provenance'))).toBe(true);
   });
+
+  it('ignores @ai-provenance syntax examples inside docs and test files', () => {
+    const result = evaluateArchGate({
+      commits: [
+        {
+          sha: '9999888877776666',
+          subject: 'Document provenance markers and add unit tests',
+          message: [
+            'Document provenance markers and add unit tests',
+            '',
+            'ADLC-Checklist: verified',
+            'AI-Assisted: yes',
+            'AI-Tool: antigravity',
+            'Human-Reviewed-By: Ahmed Maher',
+          ].join('\n'),
+          filesChanged: ['docs/adlc/provenance-convention.md', 'tests/adlc/provenance.test.ts'],
+          fileContents: {
+            'docs/adlc/provenance-convention.md': '- Example: `// @ai-provenance:`\n',
+            'tests/adlc/provenance.test.ts':
+              "const s = '// @ai-provenance: assisted=yes tool=todo';\n",
+          },
+        },
+      ],
+    });
+
+    expect(result.passed).toBe(true);
+    expect(result.errors).toEqual([]);
+  });
 });
