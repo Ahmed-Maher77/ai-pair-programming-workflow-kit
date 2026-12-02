@@ -1,6 +1,9 @@
 # AI Pair Programming Workflow Kit — Issue Tracker API
 
-A small, layered **Issue Tracker REST API** built with TypeScript, Express 4, and Node.js 24's built-in `node:sqlite` module. It serves as the demonstration repository for the AI Pair Programming Workflow Kit (Phase 1: Foundation).
+[![ADLC PR Gate](https://github.com/Ahmed-Maher77/ai-pair-programming-workflow-kit/actions/workflows/adlc-pr-gate.yml/badge.svg?event=pull_request)](https://github.com/Ahmed-Maher77/ai-pair-programming-workflow-kit/actions/workflows/adlc-pr-gate.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+A small, layered **Issue Tracker REST API** built with TypeScript, Express 4, and Node.js 24's built-in `node:sqlite` module. It serves as the demonstration repository for the AI Pair Programming Workflow Kit: project context files, specialized subagents, MCP tools, fail-closed quality gates, and ADLC governance with architecture compliance checks.
 
 ## Screenshots
 
@@ -141,7 +144,7 @@ npm run compliance:dashboard
 - **ADLC Docs:** [`provenance-convention.md`](./docs/adlc/provenance-convention.md), [`pre-merge-review-checklist.md`](./docs/adlc/pre-merge-review-checklist.md), [`debug-drill.md`](./docs/adlc/debug-drill.md), [`process-improvement-proposal.md`](./docs/adlc/process-improvement-proposal.md), [`governance-retrospective.md`](./docs/adlc/governance-retrospective.md), [`runbook.md`](./docs/adlc/runbook.md)
 - **Compliance & Reports:** [`manual-compliance-check.md`](./docs/compliance/manual-compliance-check.md), [`ruleset-maintenance.md`](./docs/compliance/ruleset-maintenance.md), [`reports/compliance-report.md`](./reports/compliance-report.md), [`reports/drift-report.md`](./reports/drift-report.md), [`reports/pr-gate-report.md`](./reports/pr-gate-report.md), [`reports/compliance-dashboard.html`](./reports/compliance-dashboard.html)
 
-## Deliverables Checklist (Spec §18)
+## Deliverables Checklist
 
 - [x] Working Issue Tracker API and tests (`src/`, `tests/`, `GET /issues?status=&priority=&sort=priority`)
 - [x] `CLAUDE.md` with project context, standards, and agent routing
@@ -161,3 +164,7 @@ npm run compliance:dashboard
 - [x] Demo script and captured logs (`docs/demo-script.md`, `docs/evidence/`)
 - [x] Live end-to-end Claude Code run of `/implement-feature` (`priority-sorting`): planner → developer → reviewer → gate, with raw transcripts (`docs/evidence/live-run/`)
 - [x] Angular Issue Tracker UI (`ui/`, `GET /issues?search=`, `GET /issues/summary`, Vitest UI suite, `docs/ui.md`, `docs/evidence/ui/`) — *Note: Express backend retained instead of NestJS; manual browser E2E smoke flow documented in `docs/ui.md`*
+
+## License
+
+Released under the [MIT License](LICENSE).
