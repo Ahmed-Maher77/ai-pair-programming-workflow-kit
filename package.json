@@ -23,7 +23,10 @@
     "adlc:secret-scan": "tsx scripts/adlc/secret-scan.ts",
     "adlc:static-analysis": "tsx scripts/adlc/static-analysis.ts",
     "adlc:arch-gate": "tsx scripts/adlc/arch-gate.ts",
-    "adlc:pr-checks": "tsx scripts/adlc/pr-checks.ts"
+    "adlc:pr-checks": "tsx scripts/adlc/pr-checks.ts",
+    "compliance:check": "tsx scripts/compliance/check-compliance.ts",
+    "compliance:report": "tsx scripts/compliance/check-compliance.ts --out-dir reports",
+    "compliance:diff": "tsx scripts/compliance/check-diff.ts"
   },
   "dependencies": {
     "express": "^4.21.2"
