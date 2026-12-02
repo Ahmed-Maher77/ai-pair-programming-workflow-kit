@@ -1,0 +1,58 @@
+﻿=== ADLC DEBUG DRILL (SEEDED DEFECT) ===
+
+$ node --import tsx scripts/adlc/provenance.ts check-msg <bad-commit-msg>
+node.exe : [PROVENANCE BLOCKED] Commit message failed ADLC & provenance checks:
+At line:34 char:9
++ $out1 = & node --import tsx scripts/adlc/provenance.ts check-msg $bad ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([PROVENANCE BLO...venance checks::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  - Missing required trailer: "ADLC-Checklist: verified".
+  - AI-Assisted is "yes", so a non-placeholder "Human-Reviewed-By: <name>" trailer is required.
+
+Required trailer template:
+  ADLC-Checklist: verified
+  AI-Assisted: yes|no
+  AI-Tool: <tool-name>           # required when AI-Assisted: yes
+  Human-Reviewed-By: <name>      # required when AI-Assisted: yes
+EXIT_CODE: 1
+
+$ npm run compliance:diff -- --base master --head HEAD --include-working-tree
+
+> ai-pair-programming-workflow-kit@0.1.0 compliance:diff
+> tsx scripts/compliance/check-diff.ts --base master --head HEAD --include-working-tree
+
+npm.cmd : warning: in the working copy of 'src/issues/routes.ts', LF will be replaced by CRLF the next time Git 
+touches it
+At line:39 char:9
++ $out2 = & npm.cmd run compliance:diff -- --base master --head HEAD -- ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: in the working copy of 'src/issues/routes.ts', LF will be replaced by CRLF the next time Git touches it
+[DIFF COMPLIANCE] master...HEAD: changedFiles=21, evaluatedTsFiles=14, errors=4, warnings=0
+  - [ERROR][CHANGED LINE] ARCH-001 src/issues/routes.ts:1 — Route module imports disallowed dependency 
+"./repository.js". Allowed: express, ./service.js, ./types.js.
+  - [ERROR][CHANGED LINE] ARCH-001 src/issues/routes.ts:69 — Route module calls ".prepare()", violating thin-route 
+separation.
+  - [ERROR][CHANGED LINE] ARCH-001 src/issues/routes.ts:69 — Route module contains inline SQL.
+  - [ERROR][CHANGED LINE] ARCH-006 src/issues/routes.ts:69 — SQL string concatenation inside .prepare(); use "?" 
+parameter placeholders.
+EXIT_CODE: 1
+
+$ npm run adlc:static-analysis
+
+> ai-pair-programming-workflow-kit@0.1.0 adlc:static-analysis
+> tsx scripts/adlc/static-analysis.ts
+
+[STATIC ANALYSIS] Scanned 24 file(s); errors=1, warnings=0
+npm.cmd :   - [ERROR] SA-002 (no-explicit-any) src/issues/routes.ts:68 — Explicit "any" type weakens strict TypeScript 
+guarantees; use "unknown" or a typed interface.
+At line:44 char:9
++ $out3 = & npm.cmd run adlc:static-analysis 2>&1
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (  - [ERROR] SA-...yped interface.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+EXIT_CODE: 1
