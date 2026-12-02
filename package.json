@@ -19,7 +19,11 @@
     "workflow:gate": "tsx scripts/workflow/gate.ts",
     "workflow:tool-guard": "tsx scripts/workflow/tool-guard.ts",
     "hooks:install": "tsx scripts/adlc/install-hooks.ts",
-    "adlc:provenance": "tsx scripts/adlc/provenance.ts"
+    "adlc:provenance": "tsx scripts/adlc/provenance.ts",
+    "adlc:secret-scan": "tsx scripts/adlc/secret-scan.ts",
+    "adlc:static-analysis": "tsx scripts/adlc/static-analysis.ts",
+    "adlc:arch-gate": "tsx scripts/adlc/arch-gate.ts",
+    "adlc:pr-checks": "tsx scripts/adlc/pr-checks.ts"
   },
   "dependencies": {
     "express": "^4.21.2"

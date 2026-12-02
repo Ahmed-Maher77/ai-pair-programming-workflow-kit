@@ -1,0 +1,75 @@
+name: ADLC PR Governance & Architecture Gate
+
+on:
+  pull_request:
+    branches: [master, main]
+  workflow_dispatch:
+
+jobs:
+  adlc-and-compliance-gate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install root and UI dependencies
+        run: |
+          npm ci
+          npm --prefix ui ci
+
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run full test suite
+        run: npm test
+
+      - name: Resolve comparison base ref
+        id: refs
+        run: |
+          BASE_REF="${{ github.event.pull_request.base.ref }}"
+          if [ -z "$BASE_REF" ]; then
+            BASE_REF="master"
+          fi
+          echo "base=origin/${BASE_REF}" >> "$GITHUB_OUTPUT"
+
+      - name: Run PR deterministic pre-review, security, and static checks
+        run: |
+          npm run adlc:pr-checks -- --base "${{ steps.refs.outputs.base }}" --head HEAD --out-dir reports --skip-tests
+
+      - name: Enforce ADLC architecture and human-review gate
+        run: |
+          npm run adlc:arch-gate -- --base "${{ steps.refs.outputs.base }}" --head HEAD
+
+      - name: Generate architecture compliance reports (JSON & Markdown)
+        run: |
+          npm run compliance:report -- --out-dir reports
+
+      - name: Check PR diff against architecture policy-as-code rules
+        run: |
+          npm run compliance:diff -- --base "${{ steps.refs.outputs.base }}" --head HEAD
+
+      - name: Run architecture drift detection on base branch history
+        run: |
+          npm run compliance:drift -- --branch "${{ steps.refs.outputs.base }}" --limit 10 --out-dir reports
+
+      - name: Generate static HTML compliance dashboard
+        run: |
+          npm run compliance:dashboard -- --out-dir reports
+
+      - name: Upload governance & compliance artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: adlc-compliance-reports
+          path: reports/
+          retention-days: 30
