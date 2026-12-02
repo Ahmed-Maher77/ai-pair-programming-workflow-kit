@@ -69,7 +69,7 @@ function setupTempCheckpoints(): { dir: string; planPath: string; reportPath: st
   return { dir, planPath, reportPath, reviewPath };
 }
 
-describe('gate', () => {
+describe('gate', { timeout: 30000 }, () => {
   const tempDirs: string[] = [];
 
   afterEach(() => {

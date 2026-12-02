@@ -1,0 +1,21 @@
+﻿=== ADLC DEBUG DRILL (REMEDIATED / CLEAN) ===
+
+$ node --import tsx scripts/adlc/provenance.ts check-msg <valid-commit-msg>
+[PROVENANCE OK] ADLC-Checklist=verified, AI-Assisted=yes
+EXIT_CODE: 0
+
+$ npm run compliance:diff -- --base master --head HEAD --include-working-tree
+
+> ai-pair-programming-workflow-kit@0.1.0 compliance:diff
+> tsx scripts/compliance/check-diff.ts --base master --head HEAD --include-working-tree
+
+[DIFF COMPLIANCE] master...HEAD: changedFiles=20, evaluatedTsFiles=13, errors=0, warnings=0
+EXIT_CODE: 0
+
+$ npm run adlc:static-analysis
+
+> ai-pair-programming-workflow-kit@0.1.0 adlc:static-analysis
+> tsx scripts/adlc/static-analysis.ts
+
+[STATIC ANALYSIS] Scanned 24 file(s); errors=0, warnings=0
+EXIT_CODE: 0

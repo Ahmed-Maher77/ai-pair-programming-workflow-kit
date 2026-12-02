@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+set -eu
+
+exec node --import tsx scripts/adlc/provenance.ts check-msg "$1"

@@ -17,7 +17,18 @@
     "workflow:validate": "tsx scripts/workflow/validate-handoff.ts",
     "workflow:checkpoint": "tsx scripts/workflow/checkpoint.ts",
     "workflow:gate": "tsx scripts/workflow/gate.ts",
-    "workflow:tool-guard": "tsx scripts/workflow/tool-guard.ts"
+    "workflow:tool-guard": "tsx scripts/workflow/tool-guard.ts",
+    "hooks:install": "tsx scripts/adlc/install-hooks.ts",
+    "adlc:provenance": "tsx scripts/adlc/provenance.ts",
+    "adlc:secret-scan": "tsx scripts/adlc/secret-scan.ts",
+    "adlc:static-analysis": "tsx scripts/adlc/static-analysis.ts",
+    "adlc:arch-gate": "tsx scripts/adlc/arch-gate.ts",
+    "adlc:pr-checks": "tsx scripts/adlc/pr-checks.ts",
+    "compliance:check": "tsx scripts/compliance/check-compliance.ts",
+    "compliance:report": "tsx scripts/compliance/check-compliance.ts --out-dir reports",
+    "compliance:diff": "tsx scripts/compliance/check-diff.ts",
+    "compliance:drift": "tsx scripts/compliance/drift.ts --out-dir reports",
+    "compliance:dashboard": "tsx scripts/compliance/dashboard.ts --out-dir reports"
   },
   "dependencies": {
     "express": "^4.21.2"
