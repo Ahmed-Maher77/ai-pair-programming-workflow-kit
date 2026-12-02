@@ -26,7 +26,9 @@
     "adlc:pr-checks": "tsx scripts/adlc/pr-checks.ts",
     "compliance:check": "tsx scripts/compliance/check-compliance.ts",
     "compliance:report": "tsx scripts/compliance/check-compliance.ts --out-dir reports",
-    "compliance:diff": "tsx scripts/compliance/check-diff.ts"
+    "compliance:diff": "tsx scripts/compliance/check-diff.ts",
+    "compliance:drift": "tsx scripts/compliance/drift.ts --out-dir reports",
+    "compliance:dashboard": "tsx scripts/compliance/dashboard.ts --out-dir reports"
   },
   "dependencies": {
     "express": "^4.21.2"
