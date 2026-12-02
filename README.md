@@ -2,6 +2,18 @@
 
 A small, layered **Issue Tracker REST API** built with TypeScript, Express 4, and Node.js 24's built-in `node:sqlite` module. It serves as the demonstration repository for the AI Pair Programming Workflow Kit (Phase 1: Foundation).
 
+## Screenshots
+
+The Angular UI running against the seeded API (`npm run seed`, `npm run dev`, `npm run dev:ui`).
+
+Issue list with status tabs, priority filter and search:
+
+![Issue list](docs/screenshots/issues-list.png)
+
+Issue details panel for updating status and priority:
+
+![Issue details](docs/screenshots/issue-details.png)
+
 ## Prerequisites
 
 - **Node.js** 24+ (uses built-in `node:sqlite`)
